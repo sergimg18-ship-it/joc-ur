@@ -155,7 +155,14 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 .tgt.st::before{width:58%;animation:none;transform:translateY(calc(var(--s)*.105))}
 .tgt.pre{pointer-events:none;opacity:.6}
 </style>
-<button class="go far" id="roll2" type="button" hidden><span>Tira els daus</span></button>
+<div class="side" id="side1" hidden>
+<div class="pm"><span class="chip"><span class="d p1" aria-hidden="true"></span><b id="ps1" aria-label="Partides guanyades per les negres">0</b></span><p class="msg" id="msg1" aria-hidden="true"></p></div>
+<div class="ctl">
+<div class="tray" id="dice1" role="img" aria-label="Daus de les negres"></div>
+<output class="sum" id="sum1" aria-label="Tirada de les negres">–</output>
+<button class="go" id="roll1" type="button">Tira els daus</button>
+</div>
+</div>
 <div class="bwrap" id="bwrap"><div class="board" id="board" role="group" aria-label="Tauler"></div></div>
 
 <style>
@@ -179,25 +186,55 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 .go:hover:not(:disabled){filter:brightness(1.06)}
 .go:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 0 #7a5415}
 .go:disabled,.go.off{background:linear-gradient(180deg,#b8aa88,#9c8b63 46%,#7f6f4b);border-color:#4f4228;color:#1c160a;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #4a3d22;cursor:default}
-/* Dues persones: el botó de les negres, a l'altra banda del tauler i girat cap a qui seu al davant */
-.go.far{flex:none;align-self:center;width:100%}.go.far span{display:block;transform:rotate(180deg)}
-.two .ctl .go{padding:4px 7px;letter-spacing:.03em;font-size:14px}
 /* Pantalla baixa i apaïsada (mòbil de costat): el tauler a l'esquerra i tot el comandament en una columna */
 @media (orientation:landscape) and (max-height:560px){
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,290px);grid-template-rows:auto auto auto 1fr auto;column-gap:16px;max-width:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,290px);grid-template-rows:auto auto 1fr auto;column-gap:16px;max-width:none}
 .bwrap{grid-column:1;grid-row:1/-1}.top,.sb,.msg,.ctl{grid-column:2}
-.go.far{grid-column:2;grid-row:1;min-height:44px}.top{grid-row:2}.sb{grid-row:3}.msg{grid-row:4;align-self:center}.ctl{grid-row:5;flex-wrap:wrap}
-.brand h1{font-size:20px}.sub .lg,.ib span{display:none}.ib{padding:0}.go{flex-basis:100%;max-width:none}.two .go{min-height:44px}}
+.top{grid-row:1}.sb{grid-row:2}.msg{grid-row:3;align-self:center}.ctl{grid-row:4;flex-wrap:wrap}
+.brand h1{font-size:20px}.sub .lg,.ib span{display:none}.ib{padding:0}.go{flex-basis:100%;max-width:none}}
 /* Mòbils baixets: s'estreny el comandament perquè el tauler guanyi alçada */
 @media (orientation:portrait) and (max-height:700px){.wrap{gap:6px;padding:8px 14px 10px}.pl{min-height:36px}.msg{min-height:2.5em;font-size:15.5px}.go{min-height:50px}}
 /* Pantalles amples i altes (tauleta, escriptori): comandament una mica més gran */
 @media (min-width:720px) and (min-height:720px){.wrap{padding:16px 22px 20px;gap:12px}.nm{font-size:19px}.sc{font-size:27px}.msg{font-size:19px}.tray{padding:6px 12px}.dw{width:44px;height:50px}.die{width:42px;height:38px}.sum{width:56px;height:56px;font-size:30px}.go{min-height:60px;max-width:340px;font-size:17px}}
+/* DUES PERSONES, una a cada banda del tauler. Cada jugador té el seu costat complet (fitxa i marcador, avís, daus, tirada i botó);
+   el de les negres és el mateix girat 180°, de manera que la pantalla es veu igual des de totes dues bandes.
+   El títol i els botons generals van de costat, a banda i banda del tauler: no miren cap a ningú. */
+.side,.pm{display:contents}.side[hidden]{display:none}.chip{display:none}
+.two.wrap{position:relative}
+.two .sb,.two .sub{display:none}.two .top{display:contents}
+.two .side{display:flex;flex-direction:column;gap:6px;width:100%;max-width:620px;margin:0 auto}
+.two #side1{transform:rotate(180deg)}
+.two .pm{display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:center;gap:8px}
+.two .chip{display:inline-flex;justify-self:start;align-items:center;gap:8px;flex:none;min-height:38px;padding:4px 13px 4px 6px;border-radius:999px;border:1px solid transparent;font:600 21px/1 var(--fd);font-variant-numeric:lining-nums tabular-nums;color:var(--title);transition:background .3s,border-color .3s}
+.chip .d{--z:26px;flex:none}
+.two .side.on .chip{background:var(--chip);border-color:var(--line)}
+.two .msg{min-height:2.5em;font-size:15.5px;line-height:1.25}
+.two .side:not(.on) .tray,.two .side:not(.on) .sum{opacity:.5}
+.two .ctl .go{padding:4px 8px;letter-spacing:.04em}
+.two .brand{position:absolute;flex:none;right:calc(50% + var(--bh,120px) + 10px);top:var(--ry,30%);transform:translateY(-50%)}
+.two .brand h1{writing-mode:vertical-rl;text-orientation:sideways;transform:rotate(180deg);white-space:nowrap;font-size:clamp(13px,calc(var(--s2,56px)*.26),26px)}
+.two .tb{position:absolute;left:calc(50% + var(--bh,120px) + 10px);top:var(--ry,30%);transform:translateY(-50%);flex-direction:column}
+.two .ib{padding:0}.two .ib span{display:none}
+@media (min-width:720px) and (min-height:720px){.two .side{gap:10px}.two .msg{font-size:19px}.two .chip{font-size:25px;min-height:44px}.chip .d{--z:30px}}
+/* Mòbil de costat: el tauler al mig i un costat per a cada jugador, en diagonal */
+@media (orientation:landscape) and (max-height:560px){
+.two.wrap{grid-template-columns:clamp(176px,21vw,250px) minmax(0,1fr) clamp(176px,21vw,250px);grid-template-rows:auto minmax(0,1fr) auto;column-gap:12px}
+.two .bwrap{grid-column:2;grid-row:1/-1}
+.two #side1{grid-column:1;grid-row:1/3;align-self:start}
+.two #side0{grid-column:3;grid-row:2/4;align-self:end}
+.two .brand{position:static;transform:none;grid-column:3;grid-row:1;text-align:center}
+.two .brand h1{writing-mode:horizontal-tb;transform:none;font-size:18px}
+.two .tb{position:static;transform:none;flex-direction:row;justify-content:center;grid-column:1;grid-row:3}
+.two .pm{grid-template-columns:minmax(0,1fr);gap:2px}.two .msg{font-size:15px}
+.two .ctl{gap:8px}.two .ctl .go{flex:1 1 60px;min-height:46px}}
 </style>
-<p class="msg" id="msg" aria-live="polite"></p>
+<div class="side" id="side0">
+<div class="pm"><span class="chip"><span class="d p0" aria-hidden="true"></span><b id="ps0" aria-label="Partides guanyades per les blanques">0</b></span><p class="msg" id="msg" aria-live="polite"></p></div>
 <div class="ctl">
 <div class="tray" id="dice" role="img" aria-label="Daus"></div>
 <output class="sum" id="sum" aria-label="Tirada">–</output>
 <button class="go" id="roll" type="button">Tira els daus</button>
+</div>
 </div>
 </div>
 
@@ -349,10 +386,13 @@ const T={
   stuck:p=>['No pots moure cap fitxa i perds el torn.','La IA no pot moure cap fitxa.',`Les ${side(p)} no poden moure cap fitxa.`][who(p)],
   cap:p=>['Captures una fitxa!','La IA et captura una fitxa!',`Les ${side(p)} capturen una fitxa!`][who(p)],
   home:p=>['Portes una fitxa a la meta.','La IA porta una fitxa a la meta.',`Les ${side(p)} porten una fitxa a la meta.`][who(p)]};
-const msg=t=>$('msg').textContent=t;
+const two=()=>mode==='pvp';
+// Amb dues persones, les negres tenen els seus daus, tirada i botó (ids acabats en 1); contra la IA tot va als de baix
+const E=(k,p)=>$(k+(two()&&p===1?'1':''));
+const msg=t=>{$('msg').textContent=t;$('msg1').textContent=t};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const anim=ms=>RM.matches?Promise.resolve():pause(ms);
-function names(){$('n0').textContent=mode==='ai'?'Tu':'Blanques';$('n1').textContent=mode==='ai'?'IA':'Negres';$('s0').textContent=score[0];$('s1').textContent=score[1]}
+function names(){$('n0').textContent=mode==='ai'?'Tu':'Blanques';$('n1').textContent=mode==='ai'?'IA':'Negres';for(const p of[0,1])$('s'+p).textContent=$('ps'+p).textContent=score[p]}
 
 // ---- El tauler es construeix un sol cop; després només es mouen les fitxes
 const board=$('board'),V=[[],[]];let tgt;
@@ -378,12 +418,10 @@ function ui(){const human=!isAI(S.turn)&&!S.over&&!busy&&S.shown,mv=new Map(huma
     $('ct'+p+'0').textContent=n0;$('ct'+p+'1').textContent=V[p].filter(o=>o.pos===15).length}
   target();
   $('who0').classList.toggle('on',S.turn===0&&!S.over);$('who1').classList.toggle('on',S.turn===1&&!S.over);
-  // Contra la IA hi ha un sol botó; amb dues persones, cadascú té el seu (blanques a baix, negres a dalt)
-  const two=mode==='pvp',b=$('roll'),b2=$('roll2'),off=busy||S.roll!==null||S.over;
-  const txt=p=>S.over?'Partida acabada':isAI(S.turn)?'Torn de la IA':two&&p!==S.turn?`Torn de les ${side(S.turn)}`:S.roll===null||!S.shown?'Tira els daus':S.moves.length?'Mou una fitxa':'Sense moviment';
-  $('wrap').classList.toggle('two',two);b2.hidden=!two;
-  b.disabled=off||isAI(S.turn)||two&&S.turn!==0;b.textContent=txt(0);
-  b2.disabled=off||S.turn!==1;b2.firstElementChild.textContent=txt(1)}
+  const tw=two(),off=busy||S.roll!==null||S.over;
+  for(const p of[0,1]){const b=$(p?'roll1':'roll');$('side'+p).classList.toggle('on',S.turn===p&&!S.over);
+    b.disabled=off||isAI(S.turn)||tw&&S.turn!==p||!tw&&p===1;
+    b.textContent=S.over?'Partida acabada':isAI(S.turn)?'Torn de la IA':tw&&p!==S.turn?`Torn de les ${side(S.turn)}`:S.roll===null||!S.shown?'Tira els daus':S.moves.length?'Mou una fitxa':'Sense moviment'}}
 function target(){const m=busy||S.over?null:sel||hov;for(const p of[0,1])$('sp'+p+'1').classList.toggle('goal',!!m&&m.to===15&&p===S.turn);
   if(!m){tgt.hidden=true;return}const[r,c]=cellOf(S.turn,m.to);
   tgt.className='at tgt p'+S.turn+(m.to===15?' st en':'')+(m.cap>=0?' cap':'')+(sel?'':' pre');
@@ -392,20 +430,20 @@ function target(){const m=busy||S.over?null:sel||hov;for(const p of[0,1])$('sp'+
 
 // ---- Daus: tetraedres vistos des de dalt. Cada dau té 2 puntes marcades de 4; compta la que queda amunt.
 const die=(up,b)=>`<svg class="die" viewBox="0 0 60 54" aria-hidden="true"><polygon class="f1" points="30,3 3,50 30,34.4"/><polygon class="f2" points="30,3 57,50 30,34.4"/><polygon class="f3" points="3,50 57,50 30,34.4"/><path class="ed" d="M30 3L3 50H57ZM30 3V34.4M3 50L30 34.4L57 50"/>${b[0]?'<polygon class="bt" points="30,3 24.6,12.4 30,9.3 35.4,12.4"/>':''}${b[1]?'<polygon class="bt" points="3,50 8.4,40.6 8.4,46.9 13.8,50"/>':''}${b[2]?'<polygon class="bt" points="57,50 51.6,40.6 51.6,46.9 46.2,50"/>':''}${up?'<polygon class="tp" points="30,25.6 22.4,38.8 37.6,38.8"/><path class="ed" d="M30 34.4V25.6M30 34.4L22.4 38.8M30 34.4L37.6 38.8"/>':''}</svg>`;
-function dice(vals,thrown){const el=$('dice');el.classList.remove('roll','old');
+function dice(vals,thrown,p){const el=E('dice',p);el.classList.remove('roll','old');
   el.innerHTML=vals.map((v,i)=>{const n=v?1:2,b=[0,0,0];let left=n,j=thrown?Math.floor(Math.random()*3):i%3;while(left--){b[j%3]=1;j++}
     const a=thrown?Math.round(Math.random()*3)*120+Math.round(Math.random()*30-15):0,x=thrown?Math.round(Math.random()*4-2):0,y=thrown?Math.round(Math.random()*6-3):0;
     return`<span class="dw" data-v="${v}" style="--a:${a}deg;--x:${x}px;--y:${y}px">${die(v,b)}</span>`}).join('');
   if(thrown&&!RM.matches){void el.offsetWidth;el.classList.add('roll')}}
-function reveal(){$('dice').querySelectorAll('.dw').forEach(d=>d.classList.toggle('hit',d.dataset.v==='1'));
-  const s=$('sum');s.textContent=S.roll;s.classList.remove('old','pop');void s.offsetWidth;s.classList.add('pop');
-  $('dice').setAttribute('aria-label',`Daus: ${S.roll} de 4 puntes marcades amunt`)}
+function reveal(){const tr=E('dice',S.turn);tr.querySelectorAll('.dw').forEach(d=>d.classList.toggle('hit',d.dataset.v==='1'));
+  const s=E('sum',S.turn);s.textContent=S.roll;s.classList.remove('old','pop');void s.offsetWidth;s.classList.add('pop');
+  tr.setAttribute('aria-label',`Daus: ${S.roll} de 4 puntes marcades amunt`)}
 function bloom(pos,p){const[r,c]=cellOf(p,pos),el=$('c'+r+c);if(!el||RM.matches)return;el.classList.remove('bloom');void el.offsetWidth;el.classList.add('bloom')}
 
 // ---- Partida. «ep» canvia a cada partida nova: tot el que esperava de l'anterior s'atura.
 async function doRoll(){if(busy||S.roll!==null||S.over)return;const e=ep,p=S.turn;busy=true;
   const d=[0,0,0,0].map(()=>Math.random()<.5?1:0);S.dice=d;S.roll=d[0]+d[1]+d[2]+d[3];S.shown=false;sel=hov=null;
-  $('sum').textContent='';dice(d,true);ui();
+  E('sum',p).textContent='';dice(d,true,p);ui();
   await anim(600);if(e!==ep)return;
   S.shown=true;reveal();S.moves=legal(S,p,S.roll);
   if(!S.moves.length){msg(S.roll===0?T.zero(p):T.stuck(p));ui();await pause(1400);if(e!==ep)return;busy=false;next(false,false);return}
@@ -434,7 +472,7 @@ async function move(m){if(busy||S.over)return;const e=ep,p=S.turn;busy=true;sel=
   t=t.trim();if(t)msg(t);busy=false;next(extra,!!t)}
 // «said»: ja hi ha un missatge a la vista (captura, meta, roseta) i cal deixar-lo llegir abans de l'avís de torn
 async function next(extra,said){const e=ep;S.roll=null;S.shown=false;S.moves=[];sel=hov=null;if(!extra)S.turn=1-S.turn;
-  $('dice').classList.add('old');$('sum').classList.add('old');const t=S.turn;
+  for(const k of['dice','sum','dice1','sum1'])$(k).classList.add('old');const t=S.turn;
   if(isAI(t)){if(!said)msg('Torn de la IA.');busy=true;ui();await pause(extra?650:850);if(e!==ep)return;busy=false;doRoll();return}
   ui();if(extra)return;
   if(said){await pause(1100);if(e!==ep||S.turn!==t||S.roll!==null||S.over)return}
@@ -444,7 +482,7 @@ function pick(pos){if(busy||S.roll===null||!S.shown||S.over||isAI(S.turn))return
 function newGame(){ep++;S=fresh();sel=hov=null;busy=false;seq=7;closeDlg('win');
   V.forEach(a=>a.forEach((o,i)=>{o.pos=0;o.seq=7-i;o.el.classList.remove('mv','hit');place(o)}));restack();
   board.querySelectorAll('.bloom').forEach(c=>c.classList.remove('bloom'));
-  names();dice([0,0,0,0],false);$('dice').setAttribute('aria-label','Daus: encara no s’han tirat');const s=$('sum');s.textContent='–';s.classList.remove('old','pop');
+  names();for(const k of['','1']){const tr=$('dice'+k),s=$('sum'+k);dice([0,0,0,0],false,k?1:0);tr.setAttribute('aria-label','Daus: encara no s’han tirat');s.textContent='–';s.classList.remove('old','pop')}
   ui();msg(T.start())}
 
 // ---- Tocs i ratolí
@@ -453,7 +491,7 @@ board.addEventListener('click',e=>{if(e.target.closest('.tgt')){if(sel)move(sel)
 const hover=e=>{if(e.pointerType!=='mouse'||sel||busy)return;const b=e.type==='pointerover'&&e.target.closest('.pc.can');
   const m=b?S.moves.find(x=>x.from===V[S.turn][+b.dataset.i].pos)||null:null;if(m!==hov){hov=m;target()}};
 board.addEventListener('pointerover',hover);board.addEventListener('pointerout',hover);
-$('roll').addEventListener('click',doRoll);$('roll2').addEventListener('click',doRoll);
+$('roll').addEventListener('click',doRoll);$('roll1').addEventListener('click',doRoll);
 
 // ---- Finestres: regles, opcions i final de partida
 let back=null;
@@ -479,13 +517,13 @@ function syncOpts(){$('m-'+mode).checked=true;$('l-'+lvl).checked=true;$('b-'+bg
 $('optb').addEventListener('click',()=>{syncOpts();openDlg('opts')});
 $('oclose').addEventListener('click',()=>closeDlg('opts'));
 $('opts').addEventListener('change',e=>{const t=e.target;
-  if(t.name==='mode'){mode=t.value;score=[0,0];save();syncOpts();newGame()}
+  if(t.name==='mode'){mode=t.value;score=[0,0];save();syncOpts();applyMode();newGame()}
   else if(t.name==='lvl'){lvl=+t.value;save()}
   else if(t.name==='bg'){setBg(t.value);save()}});
 // «Nova partida»: si n'hi ha una a mitges, cal tocar dues vegades perquè no es perdi per un toc sense voler
-let arm=0;const ARM='Toca el botó un altre cop per deixar aquesta partida i començar-ne una de nova.';
+let arm=0,ARM='';const ARMS=['Toca el botó un altre cop per deixar aquesta partida i començar-ne una de nova.','Toqueu el botó un altre cop per començar una partida nova.'];
 $('newb').addEventListener('click',()=>{const b=$('newb'),mid=!S.over&&(S.roll!==null||S.pos.some(a=>a.some(x=>x>0)));
-  if(mid&&!arm){const prev=$('msg').textContent;b.classList.add('arm');msg(ARM);
+  if(mid&&!arm){const prev=$('msg').textContent;ARM=ARMS[+two()];b.classList.add('arm');msg(ARM);
     arm=setTimeout(()=>{arm=0;b.classList.remove('arm');if($('msg').textContent===ARM)msg(prev)},4000);return}
   clearTimeout(arm);arm=0;b.classList.remove('arm');newGame()});
 $('again').addEventListener('click',newGame);
@@ -493,14 +531,19 @@ $('again').addEventListener('click',newGame);
 // ---- Mida i orientació: es prova dret i apaïsat i es tria on la casella surt més gran
 const bw=$('bwrap');
 const geo=s=>{const g=Math.max(3,Math.round(s*.06)),t=Math.max(3,Math.round(s*.075)),w=Math.max(4,Math.round(s*.09));return{g,f4:g,f3:g+2,f2:g+2+t,f1:g+2+t+w}};
-function fit(){const W=bw.clientWidth,H=bw.clientHeight;if(W<40||H<40)return;let best=null;
-  for(const h of[0,1])for(let s=128;s>=22;s--){const q=geo(s),a=h?8:3,b=h?3:8;
-    const w=a*s+(a-1)*q.g+2*(h?q.f1:Math.max(q.f1,s<40?34:62)),t=b*s+(b-1)*q.g+2*(h?Math.max(q.f1,s*.55+34):q.f1);
+const SHORT=matchMedia('(orientation:landscape) and (max-height:560px)');
+// Amb dues persones cal lloc a banda i banda del tauler per al títol i els botons (54 px), tret del mòbil de costat, que els té a les columnes
+function fit(){const W=bw.clientWidth,H=bw.clientHeight;if(W<40||H<40)return;let best=null;const tw=two(),sh=SHORT.matches,rail=tw&&!sh?54:0;
+  for(const h of tw&&sh?[1]:[0,1])for(let s=128;s>=22;s--){const q=geo(s),a=h?8:3,b=h?3:8;
+    const w=a*s+(a-1)*q.g+2*Math.max(h?q.f1:Math.max(q.f1,s<40?34:62),rail&&q.f1+rail),t=b*s+(b-1)*q.g+2*(h?Math.max(q.f1,s*.55+34):q.f1);
     if(w<=W&&t<=H){if(!best||s>best.s)best={s,h,q};break}}
   if(!best)best={s:22,h:W>H?1:0,q:geo(22)};const{s,h,q}=best,st=board.style;vert=!h;
   st.setProperty('--s',s+'px');st.setProperty('--g',q.g+'px');for(const k of['f1','f2','f3','f4'])st.setProperty('--'+k,q[k]+'px');
-  board.classList.toggle('h',!!h);board.classList.toggle('sm',s<40)}
-build();setBg(bg);fit();new ResizeObserver(fit).observe(bw);newGame();
+  board.classList.toggle('h',!!h);board.classList.toggle('sm',s<40);
+  // On van el títol i els botons de costat: arran del tauler, a l'alçada del bloc gran
+  const ws=$('wrap').style,n=h?8:3;ws.setProperty('--s2',s+'px');ws.setProperty('--bh',(n*s+(n-1)*q.g)/2+q.f1+'px');ws.setProperty('--ry',bw.offsetTop+H/2-(h?0:2*(s+q.g))+'px')}
+function applyMode(){$('wrap').classList.toggle('two',two());$('side1').hidden=!two();fit()}
+build();setBg(bg);applyMode();new ResizeObserver(fit).observe(bw);newGame();
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
