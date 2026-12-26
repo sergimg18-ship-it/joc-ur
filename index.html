@@ -266,7 +266,7 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 .seg.bgs label{align-content:center;gap:5px;padding:7px 7px 6px}
 .sw{width:100%;height:30px;border-radius:5px;background-size:150px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
 .sw.a{background-image:url(tex/lapis.webp)}.sw.b{background-image:url(tex/sorra.webp)}.sw.c{background-image:url(tex/noguera.webp)}
-.rs{display:flex;align-items:center;justify-content:space-between;gap:12px}.rs span{font-weight:700}
+.swp{margin:0 0 14px}.swp[hidden]{display:none}.rs,.swp{display:flex;align-items:center;justify-content:space-between;gap:12px}.rs span,.swp span{font-weight:700}
 .sec{flex:none;white-space:nowrap;min-height:46px;padding:4px 14px;border-radius:10px;border:1px solid rgba(60,42,12,.5);background:rgba(255,255,255,.4);font-weight:700;color:#16286b;cursor:pointer}.sec:disabled{color:#7d6c4c;font-weight:500;cursor:default}
 .note{margin:-6px 0 14px;font-size:14.5px;color:#5a4628}
 .win{text-align:center}.win svg{width:96px;height:96px;margin:2px auto 10px;display:block}.win p{font-size:17px}
@@ -307,7 +307,9 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 <input type="radio" name="alt" id="a-0" value="0"><label for="a-0">Sempre els mateixos</label>
 <input type="radio" name="alt" id="a-1" value="1"><label for="a-1">Canvien a cada partida</label>
 </div></fieldset>
-<p class="note" id="altn">Si canvien, cadascú es queda al seu costat i el marcador segueix el jugador, no el color.</p>
+<p class="note" id="altn">Cadascú es queda al seu costat i el marcador segueix el jugador, no el color.</p>
+<div class="swp" id="swp"><span id="swv"></span><button class="sec" id="swb" type="button">Canvia’ls ara</button></div>
+<p class="note" id="swn">Canviar-los ara comença una partida nova; el marcador es conserva.</p>
 <fieldset class="fs"><legend>Fons</legend><div class="seg bgs">
 <input type="radio" name="bg" id="b-lapis" value="lapis"><label for="b-lapis"><span class="sw a"></span>Lapislàtzuli</label>
 <input type="radio" name="bg" id="b-sorra" value="sorra"><label for="b-sorra"><span class="sw b"></span>Sorra</label>
@@ -528,8 +530,10 @@ function diagram(v){const C=26,U=29,M=12,cx=(r,c)=>M+(v?c:r)*U+C/2,cy=(r,c)=>M+(
 $('rulesb').addEventListener('click',()=>{const f=$('dia');f.className='dia'+(vert?' v':'');f.innerHTML=diagram(vert);openDlg('rules')});
 $('rclose').addEventListener('click',()=>closeDlg('rules'));
 function setBg(v){bg=v;document.documentElement.dataset.bg=v;const m=document.querySelector('meta[name=theme-color]');if(m)m.content={lapis:'#0f1c52',sorra:'#d6bd8d',noguera:'#2e1c10'}[v]}
-function syncOpts(){$('m-'+mode).checked=true;$('l-'+lvl).checked=true;$('b-'+bg).checked=true;$('lvlfs').hidden=mode!=='ai';$('altfs').hidden=$('altn').hidden=mode!=='pvp';$('a-'+(+alt)).checked=true;
+function syncOpts(){$('m-'+mode).checked=true;$('l-'+lvl).checked=true;$('b-'+bg).checked=true;$('lvlfs').hidden=mode!=='ai';for(const k of['altfs','altn','swp','swn'])$(k).hidden=mode!=='pvp';$('swv').textContent=`A baix, les ${side(seat(0))}`;$('a-'+(+alt)).checked=true;
   $('rsv').textContent=`${$('n1').textContent} ${score[1]} – ${score[0]} ${$('n0').textContent}`;const z=!score[0]&&!score[1];$('rsb').disabled=z;$('rsb').textContent=z?'Ja és a zero':'Posa’l a zero'}
+// Canvi de colors a mà: partida nova amb els colors girats, sense tocar el marcador
+$('swb').addEventListener('click',()=>{swap=!swap;save();closeDlg('opts');newGame(true);msg('Canvi de colors. '+T.start())});
 // Reiniciar el marcador no toca la partida en curs
 $('rsb').addEventListener('click',()=>{score=[0,0];save();names();syncOpts();$('oclose').focus({preventScroll:true})});
 $('optb').addEventListener('click',()=>{syncOpts();openDlg('opts')});
