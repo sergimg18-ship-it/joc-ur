@@ -134,7 +134,7 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 .at{--dr:0;--pq:0px;position:absolute;left:0;top:0;width:var(--s);height:var(--s);transform:translate(calc(var(--c)*var(--u)),calc(var(--r)*var(--u) + var(--dr)*var(--o)))}
 .h .at{transform:translate(calc(var(--r)*var(--u) + var(--dr)*var(--o)),calc(var(--c)*var(--u) + var(--pq)))}
 .at.st{--dr:1}.at.st.en{--dr:-1}
-.h .at.st.p0{--pq:calc(var(--o)*1.5)}.h .at.st.p1{--pq:calc(var(--o)*-1)}
+.h .at.st.k0{--pq:calc(var(--o)*1.5)}.h .at.st.k1{--pq:calc(var(--o)*-1)}
 .pc{--lift:0;--sc:1;z-index:20;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;pointer-events:none;transition:transform .17s cubic-bezier(.35,.1,.3,1)}
 .pc .d{transform:translateY(calc(var(--s)*(.105*var(--stk,0) - .036*var(--k,0) - var(--lift)))) scale(var(--sc));transition:transform .17s,box-shadow .17s}
 .pc.st{--stk:1;--sc:.86}
@@ -156,7 +156,7 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 .tgt.pre{pointer-events:none;opacity:.6}
 </style>
 <div class="side" id="side1" hidden>
-<div class="pm"><span class="chip"><span class="d p1" aria-hidden="true"></span><b id="ps1" aria-label="Partides guanyades per les negres">0</b></span><p class="msg" id="msg1" aria-hidden="true"></p></div>
+<div class="pm"><span class="chip"><span class="d p1" id="cd1" aria-hidden="true"></span><b id="ps1">0</b></span><p class="msg" id="msg1" aria-hidden="true"></p></div>
 <div class="ctl">
 <div class="tray" id="dice1" role="img" aria-label="Daus de les negres"></div>
 <output class="sum" id="sum1" aria-label="Tirada de les negres">–</output>
@@ -229,7 +229,7 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 .two .ctl{gap:8px}.two .ctl .go{flex:1 1 60px;min-height:46px}}
 </style>
 <div class="side" id="side0">
-<div class="pm"><span class="chip"><span class="d p0" aria-hidden="true"></span><b id="ps0" aria-label="Partides guanyades per les blanques">0</b></span><p class="msg" id="msg" aria-live="polite"></p></div>
+<div class="pm"><span class="chip"><span class="d p0" id="cd0" aria-hidden="true"></span><b id="ps0">0</b></span><p class="msg" id="msg" aria-live="polite"></p></div>
 <div class="ctl">
 <div class="tray" id="dice" role="img" aria-label="Daus"></div>
 <output class="sum" id="sum" aria-label="Tirada">–</output>
@@ -303,6 +303,11 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 <input type="radio" name="lvl" id="l-1" value="1"><label for="l-1">Normal</label>
 <input type="radio" name="lvl" id="l-2" value="2"><label for="l-2">Difícil</label>
 </div></fieldset>
+<fieldset class="fs" id="altfs"><legend>Colors</legend><div class="seg">
+<input type="radio" name="alt" id="a-0" value="0"><label for="a-0">Sempre els mateixos</label>
+<input type="radio" name="alt" id="a-1" value="1"><label for="a-1">Canvien a cada partida</label>
+</div></fieldset>
+<p class="note" id="altn">Si canvien, cadascú es queda al seu costat i el marcador segueix el jugador, no el color.</p>
 <fieldset class="fs"><legend>Fons</legend><div class="seg bgs">
 <input type="radio" name="bg" id="b-lapis" value="lapis"><label for="b-lapis"><span class="sw a"></span>Lapislàtzuli</label>
 <input type="radio" name="bg" id="b-sorra" value="sorra"><label for="b-sorra"><span class="sw b"></span>Sorra</label>
@@ -327,16 +332,19 @@ const ROS=new Set([4,8,14]),P=[1/16,4/16,6/16,4/16,1/16];
 // Graella dreta: 8 files x 3 columnes. Col 2 = carril del jugador 0 (blanques), col 0 = jugador 1 (negres), col 1 = centre.
 // Apaïsada, files i columnes s'intercanvien: ho fa el CSS amb la classe .h, aquí sempre es pensa en dret.
 // Posicions del camí: 0 = per entrar, 1-4 carril propi, 5-12 carril central, 13-14 carril propi, 15 = a la meta.
-const cellOf=(p,pos)=>{const side=p===0?2:0;
+// «Seient»: 0 = qui seu a baix, 1 = qui seu a dalt. Normalment el seient 0 porta les blanques; amb dues persones i colors alterns,
+// a cada partida es canvien els colors (swap) i cadascú conserva el seu costat, el seu carril i el seu marcador. seat() serveix en tots dos sentits.
+const seat=p=>mode==='pvp'&&swap?1-p:p;
+const cellOf=(p,pos)=>{const side=seat(p)===0?2:0;
   if(pos>=1&&pos<=4)return[4-pos,side];
   if(pos>=5&&pos<=12)return[pos-5,1];
   if(pos===13||pos===14)return[20-pos,side];
   if(pos===0)return[4,side];return[5,side]};
-let S,mode='ai',lvl=1,score=[0,0],bg='lapis',busy=false,sel=null,hov=null,ep=0,seq=0,vert=true;
+let S,mode='ai',lvl=1,alt=false,swap=false,score=[0,0],bg='lapis',busy=false,sel=null,hov=null,ep=0,seq=0,vert=true;
 try{const st=JSON.parse(localStorage.getItem('ur-cfg')||'{}');
   if(st.mode==='ai'||st.mode==='pvp')mode=st.mode;if(st.lvl!=null)lvl=Math.max(0,Math.min(2,+st.lvl||0));
-  if(Array.isArray(st.score))score=[+st.score[0]||0,+st.score[1]||0];if(['lapis','sorra','noguera'].includes(st.bg))bg=st.bg}catch(e){}
-const save=()=>{try{localStorage.setItem('ur-cfg',JSON.stringify({mode,lvl,score,bg}))}catch(e){}};
+  if(Array.isArray(st.score))score=[+st.score[0]||0,+st.score[1]||0];if(['lapis','sorra','noguera'].includes(st.bg))bg=st.bg;alt=!!st.alt;swap=!!st.swap}catch(e){}
+const save=()=>{try{localStorage.setItem('ur-cfg',JSON.stringify({mode,lvl,score,bg,alt,swap}))}catch(e){}};
 
 // ---- Motius de les caselles: com al tauler del museu, 5 rosetes, 5 d'ulls, 5 de punts encerclats i 5 variants de cinc punts
 const Q=[[26,26],[74,26],[50,50],[26,74],[74,74]];
@@ -391,11 +399,13 @@ const T={
   home:p=>['Portes una fitxa a la meta.','La IA porta una fitxa a la meta.',`Les ${side(p)} porten una fitxa a la meta.`][who(p)]};
 const two=()=>mode==='pvp';
 // Amb dues persones, les negres tenen els seus daus, tirada i botó (ids acabats en 1); contra la IA tot va als de baix
-const E=(k,p)=>$(k+(two()&&p===1?'1':''));
+const E=(k,p)=>$(k+(two()&&seat(p)===1?'1':''));
 const msg=t=>{$('msg').textContent=t;$('msg1').textContent=t};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const anim=ms=>RM.matches?Promise.resolve():pause(ms);
-function names(){$('n0').textContent=mode==='ai'?'Tu':'Blanques';$('n1').textContent=mode==='ai'?'IA':'Negres';for(const p of[0,1])$('s'+p).textContent=$('ps'+p).textContent=score[p]}
+// Noms, marcador i fitxa de cada costat: tot va per seient
+function names(){for(const k of[0,1]){const p=seat(k);$('n'+k).textContent=mode==='ai'?(k?'IA':'Tu'):p?'Negres':'Blanques';$('s'+k).textContent=$('ps'+k).textContent=score[k];
+  $('cd'+k).className='d p'+p;$('ps'+k).setAttribute('aria-label',`Partides guanyades per les ${side(p)}`)}}
 
 // ---- El tauler es construeix un sol cop; després només es mouen les fitxes
 const board=$('board'),V=[[],[]];let tgt;
@@ -409,7 +419,8 @@ function build(){const blocks=[[1,5,1,4],[5,7,2,3],[7,9,1,4]];let h='';
   board.innerHTML=h;
   board.querySelectorAll('.pc').forEach(el=>{const p=+el.dataset.p;V[p][+el.dataset.i]={el,p,pos:0,seq:0,k:0}});
   tgt=$('tgt');$('wros').innerHTML=rosette()}
-function place(o){const[r,c]=cellOf(o.p,o.pos),e=o.el;e.style.setProperty('--r',r);e.style.setProperty('--c',c);e.classList.toggle('st',o.pos===0||o.pos===15);e.classList.toggle('en',o.pos===15)}
+function place(o){const[r,c]=cellOf(o.p,o.pos),e=o.el;e.style.setProperty('--r',r);e.style.setProperty('--c',c);e.classList.toggle('st',o.pos===0||o.pos===15);e.classList.toggle('en',o.pos===15);
+  const k=seat(o.p);e.classList.toggle('k0',k===0);e.classList.toggle('k1',k===1)}
 function restack(){for(const p of[0,1]){for(const pos of[0,15])V[p].filter(o=>o.pos===pos).sort((a,b)=>a.seq-b.seq).forEach((o,k)=>{o.k=k;o.el.style.setProperty('--k',k);o.el.style.zIndex=10+k});
   for(const o of V[p])if(o.pos>0&&o.pos<15){o.k=0;o.el.style.setProperty('--k',0);o.el.style.zIndex=20}}}
 const where=pos=>pos===0?'per entrar':pos===15?'a la meta':'a la casella '+pos;
@@ -418,16 +429,16 @@ function ui(){const human=!isAI(S.turn)&&!S.over&&!busy&&S.shown,mv=new Map(huma
     for(const o of V[p]){const m=p===S.turn&&(o.pos!==0||o.k===n0-1)?mv.get(o.pos):null,e=o.el;
       e.classList.toggle('can',!!m);e.classList.toggle('sel',!!m&&!!sel&&sel.from===o.pos);e.tabIndex=m?0:-1;
       e.setAttribute('aria-label',`Fitxa ${p?'negra':'blanca'} ${where(o.pos)}`+(m?`. Es pot moure ${where(m.to)}${m.cap>=0?' i captura':''}.`:''))}
-    $('ct'+p+'0').textContent=n0;$('ct'+p+'1').textContent=V[p].filter(o=>o.pos===15).length}
+    $('ct'+seat(p)+'0').textContent=n0;$('ct'+seat(p)+'1').textContent=V[p].filter(o=>o.pos===15).length}
   target();
   $('who0').classList.toggle('on',S.turn===0&&!S.over);$('who1').classList.toggle('on',S.turn===1&&!S.over);
   const tw=two(),off=busy||S.roll!==null||S.over;
-  for(const p of[0,1]){const b=$(p?'roll1':'roll');$('side'+p).classList.toggle('on',S.turn===p&&!S.over);
-    b.disabled=off||isAI(S.turn)||tw&&S.turn!==p||!tw&&p===1;
+  for(const k of[0,1]){const p=seat(k),b=$(k?'roll1':'roll');$('side'+k).classList.toggle('on',S.turn===p&&!S.over);
+    b.disabled=off||isAI(S.turn)||tw&&S.turn!==p||!tw&&k===1;
     b.textContent=S.over?'Partida acabada':isAI(S.turn)?'Torn de la IA':tw&&p!==S.turn?`Torn de les ${side(S.turn)}`:S.roll===null||!S.shown?'Tira els daus':S.moves.length?'Mou una fitxa':'Sense moviment'}}
-function target(){const m=busy||S.over?null:sel||hov;for(const p of[0,1])$('sp'+p+'1').classList.toggle('goal',!!m&&m.to===15&&p===S.turn);
+function target(){const m=busy||S.over?null:sel||hov;for(const p of[0,1])$('sp'+seat(p)+'1').classList.toggle('goal',!!m&&m.to===15&&p===S.turn);
   if(!m){tgt.hidden=true;return}const[r,c]=cellOf(S.turn,m.to);
-  tgt.className='at tgt p'+S.turn+(m.to===15?' st en':'')+(m.cap>=0?' cap':'')+(sel?'':' pre');
+  tgt.className='at tgt p'+S.turn+' k'+seat(S.turn)+(m.to===15?' st en':'')+(m.cap>=0?' cap':'')+(sel?'':' pre');
   tgt.style.setProperty('--r',r);tgt.style.setProperty('--c',c);tgt.tabIndex=sel?0:-1;
   tgt.setAttribute('aria-label',`Mou la fitxa ${where(m.to)}${m.cap>=0?' i captura':''}`);tgt.hidden=false}
 
@@ -467,7 +478,7 @@ async function move(m){if(busy||S.over)return;const e=ep,p=S.turn;busy=true;sel=
     await anim(400);if(e!==ep)return;v.el.classList.remove('mv')}
   S.pos=apply(S,p,m).pos;restack();
   let t='';if(m.cap>=0)t=T.cap(p)+' ';if(m.to===15)t+=T.home(p)+' ';
-  if(S.pos[p].every(x=>x===15)){S.over=true;S.roll=null;S.shown=false;score[p]++;save();names();busy=false;ui();
+  if(S.pos[p].every(x=>x===15)){S.over=true;S.roll=null;S.shown=false;score[seat(p)]++;save();names();busy=false;ui();
     $('wt').textContent=mode==='ai'?(p===0?'Has guanyat!':'Guanya la IA'):`Guanyen les ${side(p)}!`;
     $('wp').textContent=`Marcador: ${$('n1').textContent} ${score[1]} – ${score[0]} ${$('n0').textContent}`;
     await pause(RM.matches?0:350);if(e!==ep)return;openDlg('win');return}
@@ -482,11 +493,12 @@ async function next(extra,said){const e=ep;S.roll=null;S.shown=false;S.moves=[];
   msg(T.turn(t))}
 function pick(pos){if(busy||S.roll===null||!S.shown||S.over||isAI(S.turn))return;const m=S.moves.find(x=>x.from===pos);if(!m)return;
   if(sel&&sel.from===pos){move(m);return}sel=m;hov=null;ui();msg('Toca el lloc marcat, o la fitxa un altre cop, per moure-la.')}
-function newGame(){ep++;S=fresh();sel=hov=null;busy=false;seq=7;closeDlg('win');
+// Amb colors alterns, si la partida anterior s'ha acabat, la nova comença amb els colors canviats
+function newGame(keep){const sw=keep!==true&&two()&&alt&&!!S&&S.over;if(sw){swap=!swap;save()}ep++;S=fresh();sel=hov=null;busy=false;seq=7;closeDlg('win');
   V.forEach(a=>a.forEach((o,i)=>{o.pos=0;o.seq=7-i;o.el.classList.remove('mv','hit');place(o)}));restack();
   board.querySelectorAll('.bloom').forEach(c=>c.classList.remove('bloom'));
   names();for(const k of['','1']){const tr=$('dice'+k),s=$('sum'+k);dice([0,0,0,0],false,k?1:0);tr.setAttribute('aria-label','Daus: encara no s’han tirat');s.textContent='–';s.classList.remove('old','pop')}
-  ui();msg(T.start())}
+  ui();msg((sw?'Canvi de colors. ':'')+T.start())}
 
 // ---- Tocs i ratolí
 board.addEventListener('click',e=>{if(e.target.closest('.tgt')){if(sel)move(sel);return}
@@ -516,14 +528,15 @@ function diagram(v){const C=26,U=29,M=12,cx=(r,c)=>M+(v?c:r)*U+C/2,cy=(r,c)=>M+(
 $('rulesb').addEventListener('click',()=>{const f=$('dia');f.className='dia'+(vert?' v':'');f.innerHTML=diagram(vert);openDlg('rules')});
 $('rclose').addEventListener('click',()=>closeDlg('rules'));
 function setBg(v){bg=v;document.documentElement.dataset.bg=v;const m=document.querySelector('meta[name=theme-color]');if(m)m.content={lapis:'#0f1c52',sorra:'#d6bd8d',noguera:'#2e1c10'}[v]}
-function syncOpts(){$('m-'+mode).checked=true;$('l-'+lvl).checked=true;$('b-'+bg).checked=true;$('lvlfs').hidden=mode!=='ai';
+function syncOpts(){$('m-'+mode).checked=true;$('l-'+lvl).checked=true;$('b-'+bg).checked=true;$('lvlfs').hidden=mode!=='ai';$('altfs').hidden=$('altn').hidden=mode!=='pvp';$('a-'+(+alt)).checked=true;
   $('rsv').textContent=`${$('n1').textContent} ${score[1]} – ${score[0]} ${$('n0').textContent}`;const z=!score[0]&&!score[1];$('rsb').disabled=z;$('rsb').textContent=z?'Ja és a zero':'Posa’l a zero'}
 // Reiniciar el marcador no toca la partida en curs
 $('rsb').addEventListener('click',()=>{score=[0,0];save();names();syncOpts();$('oclose').focus({preventScroll:true})});
 $('optb').addEventListener('click',()=>{syncOpts();openDlg('opts')});
 $('oclose').addEventListener('click',()=>closeDlg('opts'));
 $('opts').addEventListener('change',e=>{const t=e.target;
-  if(t.name==='mode'){mode=t.value;score=[0,0];save();syncOpts();applyMode();newGame()}
+  if(t.name==='mode'){mode=t.value;score=[0,0];swap=false;save();syncOpts();applyMode();newGame(true)}
+  else if(t.name==='alt'){alt=t.value==='1';save()}
   else if(t.name==='lvl'){lvl=+t.value;save()}
   else if(t.name==='bg'){setBg(t.value);save()}});
 // «Nova partida»: si n'hi ha una a mitges, cal tocar dues vegades perquè no es perdi per un toc sense voler
@@ -532,7 +545,7 @@ $('newb').addEventListener('click',()=>{const b=$('newb'),mid=!S.over&&(S.roll!=
   if(mid&&!arm){const prev=$('msg').textContent;ARM=ARMS[+two()];b.classList.add('arm');msg(ARM);
     arm=setTimeout(()=>{arm=0;b.classList.remove('arm');if($('msg').textContent===ARM)msg(prev)},4000);return}
   clearTimeout(arm);arm=0;b.classList.remove('arm');newGame()});
-$('again').addEventListener('click',newGame);
+$('again').addEventListener('click',()=>newGame());
 
 // ---- Mida i orientació: es prova dret i apaïsat i es tria on la casella surt més gran
 const bw=$('bwrap');
