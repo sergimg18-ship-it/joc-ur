@@ -155,6 +155,7 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 .tgt.st::before{width:58%;animation:none;transform:translateY(calc(var(--s)*.105))}
 .tgt.pre{pointer-events:none;opacity:.6}
 </style>
+<button class="go far" id="roll2" type="button" hidden><span>Tira els daus</span></button>
 <div class="bwrap" id="bwrap"><div class="board" id="board" role="group" aria-label="Tauler"></div></div>
 
 <style>
@@ -178,12 +179,15 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 .go:hover:not(:disabled){filter:brightness(1.06)}
 .go:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 0 #7a5415}
 .go:disabled,.go.off{background:linear-gradient(180deg,#b8aa88,#9c8b63 46%,#7f6f4b);border-color:#4f4228;color:#1c160a;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #4a3d22;cursor:default}
+/* Dues persones: el botó de les negres, a l'altra banda del tauler i girat cap a qui seu al davant */
+.go.far{flex:none;align-self:center;width:100%}.go.far span{display:block;transform:rotate(180deg)}
+.two .ctl .go{padding:4px 7px;letter-spacing:.03em;font-size:14px}
 /* Pantalla baixa i apaïsada (mòbil de costat): el tauler a l'esquerra i tot el comandament en una columna */
 @media (orientation:landscape) and (max-height:560px){
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,290px);grid-template-rows:auto auto 1fr auto;column-gap:16px;max-width:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,290px);grid-template-rows:auto auto auto 1fr auto;column-gap:16px;max-width:none}
 .bwrap{grid-column:1;grid-row:1/-1}.top,.sb,.msg,.ctl{grid-column:2}
-.top{grid-row:1}.sb{grid-row:2}.msg{grid-row:3;align-self:center}.ctl{grid-row:4;flex-wrap:wrap}
-.brand h1{font-size:20px}.sub .lg,.ib span{display:none}.ib{padding:0}.go{flex-basis:100%;max-width:none}}
+.go.far{grid-column:2;grid-row:1;min-height:44px}.top{grid-row:2}.sb{grid-row:3}.msg{grid-row:4;align-self:center}.ctl{grid-row:5;flex-wrap:wrap}
+.brand h1{font-size:20px}.sub .lg,.ib span{display:none}.ib{padding:0}.go{flex-basis:100%;max-width:none}.two .go{min-height:44px}}
 /* Mòbils baixets: s'estreny el comandament perquè el tauler guanyi alçada */
 @media (orientation:portrait) and (max-height:700px){.wrap{gap:6px;padding:8px 14px 10px}.pl{min-height:36px}.msg{min-height:2.5em;font-size:15.5px}.go{min-height:50px}}
 /* Pantalles amples i altes (tauleta, escriptori): comandament una mica més gran */
@@ -374,8 +378,12 @@ function ui(){const human=!isAI(S.turn)&&!S.over&&!busy&&S.shown,mv=new Map(huma
     $('ct'+p+'0').textContent=n0;$('ct'+p+'1').textContent=V[p].filter(o=>o.pos===15).length}
   target();
   $('who0').classList.toggle('on',S.turn===0&&!S.over);$('who1').classList.toggle('on',S.turn===1&&!S.over);
-  const b=$('roll');b.disabled=busy||S.roll!==null||S.over||isAI(S.turn);
-  b.textContent=S.over?'Partida acabada':isAI(S.turn)?'Torn de la IA':S.roll===null||!S.shown?'Tira els daus':S.moves.length?'Mou una fitxa':'Sense moviment'}
+  // Contra la IA hi ha un sol botó; amb dues persones, cadascú té el seu (blanques a baix, negres a dalt)
+  const two=mode==='pvp',b=$('roll'),b2=$('roll2'),off=busy||S.roll!==null||S.over;
+  const txt=p=>S.over?'Partida acabada':isAI(S.turn)?'Torn de la IA':two&&p!==S.turn?`Torn de les ${side(S.turn)}`:S.roll===null||!S.shown?'Tira els daus':S.moves.length?'Mou una fitxa':'Sense moviment';
+  $('wrap').classList.toggle('two',two);b2.hidden=!two;
+  b.disabled=off||isAI(S.turn)||two&&S.turn!==0;b.textContent=txt(0);
+  b2.disabled=off||S.turn!==1;b2.firstElementChild.textContent=txt(1)}
 function target(){const m=busy||S.over?null:sel||hov;for(const p of[0,1])$('sp'+p+'1').classList.toggle('goal',!!m&&m.to===15&&p===S.turn);
   if(!m){tgt.hidden=true;return}const[r,c]=cellOf(S.turn,m.to);
   tgt.className='at tgt p'+S.turn+(m.to===15?' st en':'')+(m.cap>=0?' cap':'')+(sel?'':' pre');
@@ -445,7 +453,7 @@ board.addEventListener('click',e=>{if(e.target.closest('.tgt')){if(sel)move(sel)
 const hover=e=>{if(e.pointerType!=='mouse'||sel||busy)return;const b=e.type==='pointerover'&&e.target.closest('.pc.can');
   const m=b?S.moves.find(x=>x.from===V[S.turn][+b.dataset.i].pos)||null:null;if(m!==hov){hov=m;target()}};
 board.addEventListener('pointerover',hover);board.addEventListener('pointerout',hover);
-$('roll').addEventListener('click',doRoll);
+$('roll').addEventListener('click',doRoll);$('roll2').addEventListener('click',doRoll);
 
 // ---- Finestres: regles, opcions i final de partida
 let back=null;
