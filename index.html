@@ -266,6 +266,8 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 .seg.bgs label{align-content:center;gap:5px;padding:7px 7px 6px}
 .sw{width:100%;height:30px;border-radius:5px;background-size:150px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
 .sw.a{background-image:url(tex/lapis.webp)}.sw.b{background-image:url(tex/sorra.webp)}.sw.c{background-image:url(tex/noguera.webp)}
+.rs{display:flex;align-items:center;justify-content:space-between;gap:12px}.rs span{font-weight:700}
+.sec{flex:none;white-space:nowrap;min-height:46px;padding:4px 14px;border-radius:10px;border:1px solid rgba(60,42,12,.5);background:rgba(255,255,255,.4);font-weight:700;color:#16286b;cursor:pointer}.sec:disabled{color:#7d6c4c;font-weight:500;cursor:default}
 .note{margin:-6px 0 14px;font-size:14.5px;color:#5a4628}
 .win{text-align:center}.win svg{width:96px;height:96px;margin:2px auto 10px;display:block}.win p{font-size:17px}
 .dlg.on .win svg{animation:pop .45s ease-out}
@@ -306,6 +308,7 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 <input type="radio" name="bg" id="b-sorra" value="sorra"><label for="b-sorra"><span class="sw b"></span>Sorra</label>
 <input type="radio" name="bg" id="b-noguera" value="noguera"><label for="b-noguera"><span class="sw c"></span>Noguera</label>
 </div></fieldset>
+<fieldset class="fs"><legend>Marcador</legend><div class="rs"><span id="rsv" aria-live="polite"></span><button class="sec" id="rsb" type="button">Posa’l a zero</button></div></fieldset>
 <div class="acts"><button class="go" id="oclose" type="button" data-focus>Fet</button></div>
 </div></div>
 
@@ -513,7 +516,10 @@ function diagram(v){const C=26,U=29,M=12,cx=(r,c)=>M+(v?c:r)*U+C/2,cy=(r,c)=>M+(
 $('rulesb').addEventListener('click',()=>{const f=$('dia');f.className='dia'+(vert?' v':'');f.innerHTML=diagram(vert);openDlg('rules')});
 $('rclose').addEventListener('click',()=>closeDlg('rules'));
 function setBg(v){bg=v;document.documentElement.dataset.bg=v;const m=document.querySelector('meta[name=theme-color]');if(m)m.content={lapis:'#0f1c52',sorra:'#d6bd8d',noguera:'#2e1c10'}[v]}
-function syncOpts(){$('m-'+mode).checked=true;$('l-'+lvl).checked=true;$('b-'+bg).checked=true;$('lvlfs').hidden=mode!=='ai'}
+function syncOpts(){$('m-'+mode).checked=true;$('l-'+lvl).checked=true;$('b-'+bg).checked=true;$('lvlfs').hidden=mode!=='ai';
+  $('rsv').textContent=`${$('n1').textContent} ${score[1]} – ${score[0]} ${$('n0').textContent}`;const z=!score[0]&&!score[1];$('rsb').disabled=z;$('rsb').textContent=z?'Ja és a zero':'Posa’l a zero'}
+// Reiniciar el marcador no toca la partida en curs
+$('rsb').addEventListener('click',()=>{score=[0,0];save();names();syncOpts();$('oclose').focus({preventScroll:true})});
 $('optb').addEventListener('click',()=>{syncOpts();openDlg('opts')});
 $('oclose').addEventListener('click',()=>closeDlg('opts'));
 $('opts').addEventListener('change',e=>{const t=e.target;
