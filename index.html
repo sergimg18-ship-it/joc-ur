@@ -548,8 +548,9 @@ function paint(){ep++;sel=hov=null;busy=false;seq=num;closeDlg('win');
 // a l'inici i «a» la llista d'accions, un caràcter per acció (0-f: els 4 daus; A-O: la casella d'on surt la fitxa moguda).
 // Amb això n'hi ha prou per refer-la, i qui torna després d'una desconnexió es posa al dia amb un sol missatge.
 // Només pot actuar qui té el torn; si hi ha dues versions, mana la més avançada.
-// Els missatges passen per dos servidors MQTT públics i gratuïts alhora: si un falla, queda l'altre. No porten cap dada personal.
-const HUBS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],ABC='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+// Els missatges passen per tres servidors MQTT públics i gratuïts alhora: si un falla, queden els altres. No porten cap dada personal.
+// El tercer va pel port 443, per a les xarxes que tanquen la resta; demana un usuari i una clau que són públics i iguals per a tothom.
+const HUBS=[['wss://broker.emqx.io:8084/mqtt'],['wss://broker.hivemq.com:8884/mqtt'],['wss://public.cloud.shiftr.io/','public','public']],ABC='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const LINK='https://sergimg18-ship-it.github.io/joc-ur/#sala=';
 const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>ABC[x%ABC.length]).join('');
 const pretty=c=>c.slice(0,4)+'-'+c.slice(4);
@@ -570,12 +571,12 @@ function sim(n,g,a){const st={pos:[Array(n).fill(0),Array(n).fill(0)],turn:g%2,r
       if(st.pos[st.turn].every(x=>x===15))st.over=true;else if(!ROS.has(m.to))st.turn=1-st.turn}}
   st.shown=st.roll!==null;return st}
 // Client MQTT 3.1.1 mínim sobre WebSocket: connectar, subscriure's a la sala, publicar i mantenir viva la connexió
-function hub(url,topic,onmsg,onready){let ws,ok=false,dead=false,wait=1000,timer=0,last=0,buf=new Uint8Array(0);
+function hub([url,user,pass],topic,onmsg,onready){let ws,ok=false,dead=false,wait=1000,timer=0,last=0,buf=new Uint8Array(0);
   const str=t=>{const b=new TextEncoder().encode(t);return[b.length>>8,b.length&255,...b]};
   const send=(h,b)=>{let n=b.length;const l=[];do{let x=n&127;n>>=7;if(n)x|=128;l.push(x)}while(n);try{ws.send(new Uint8Array([h,...l,...b]))}catch(e){}};
   function open(){clearTimeout(timer);ok=false;buf=new Uint8Array(0);last=Date.now();let w;try{w=ws=new WebSocket(url,'mqtt')}catch(e){return}
     w.binaryType='arraybuffer';
-    w.onopen=()=>{if(w===ws)send(0x10,[...str('MQTT'),4,2,0,60,...str('ur-'+rnd(14))])};
+    w.onopen=()=>{if(w===ws)send(0x10,[...str('MQTT'),4,user?194:2,0,60,...str('ur-'+rnd(14)),...(user?[...str(user),...str(pass)]:[])])};
     w.onmessage=e=>{if(w!==ws)return;last=Date.now();const d=new Uint8Array(e.data),t=new Uint8Array(buf.length+d.length);t.set(buf);t.set(d,buf.length);buf=t;
       for(;;){let n=0,i=1,sh=0,c=128;while(c&128){if(i>=buf.length||i>4)return;c=buf[i++];n+=(c&127)<<sh;sh+=7}
         if(buf.length<i+n)return;const h=buf[0],b=buf.slice(i,i+n);buf=buf.slice(i+n);
