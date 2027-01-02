@@ -87,7 +87,7 @@ background:var(--dots),var(--face);box-shadow:0 calc(var(--z)*.07) 0 var(--edge)
 </style>
 <div class="sb">
 <div class="pl" id="who1"><span class="d p1" aria-hidden="true"></span><span class="nm" id="n1">IA</span><span class="tn">torn</span></div>
-<div class="sc" aria-label="Partides guanyades"><b id="s1">0</b><i>–</i><b id="s0">0</b></div>
+<div class="sc" aria-label="Partides guanyades"><b id="s1">0</b><i>–</i><b id="s0">0</b><span class="eye" id="eye"></span></div>
 <div class="pl r" id="who0"><span class="d p0" aria-hidden="true"></span><span class="nm" id="n0">Tu</span><span class="tn">torn</span></div>
 </div>
 
@@ -163,7 +163,7 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 <button class="go" id="roll1" type="button">Tira els daus</button>
 </div>
 </div>
-<div class="bwrap" id="bwrap"><div class="board" id="board" role="group" aria-label="Tauler"></div></div>
+<div class="bwrap" id="bwrap"><div class="pops" id="pops" aria-live="polite"></div><div class="board" id="board" role="group" aria-label="Tauler"></div></div>
 
 <style>
 .msg{min-height:2.75em;display:grid;place-items:center;text-align:center;font-size:16.5px;line-height:1.3;text-wrap:balance;text-shadow:0 1px 0 rgba(0,0,0,.25)}
@@ -229,7 +229,7 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 .two .ctl{gap:8px}.two .ctl .go{flex:1 1 60px;min-height:46px}}
 </style>
 <div class="side" id="side0">
-<div class="pm"><span class="chip"><span class="d p0" id="cd0" aria-hidden="true"></span><b id="ps0">0</b></span><p class="msg" id="msg" aria-live="polite"></p></div>
+<div class="pm"><span class="chip"><span class="d p0" id="cd0" aria-hidden="true"></span><b id="ps0">0</b></span><p class="msg" id="msg" aria-live="polite"></p><button class="ib say" id="sayb" type="button" aria-label="Reaccions i missatges" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H11l-4.5 3.5v-3.5H4z"/><path d="M9 10v.1M15 10v.1M9.2 12.6c1.6 1.4 4 1.4 5.6 0"/></svg></button></div>
 <div class="ctl">
 <div class="tray" id="dice" role="img" aria-label="Daus"></div>
 <output class="sum" id="sum" aria-label="Tirada">–</output>
@@ -270,10 +270,25 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 .sec{flex:none;white-space:nowrap;min-height:46px;padding:4px 14px;border-radius:10px;border:1px solid rgba(60,42,12,.5);background:rgba(255,255,255,.4);font-weight:700;color:#16286b;cursor:pointer}.sec:disabled{color:#7d6c4c;font-weight:500;cursor:default}
 .note{margin:-6px 0 14px;font-size:14.5px;color:#5a4628}
 .acts.one{margin:4px 0 16px}.acts.two2{margin-top:4px}.two2 .sec{flex:1}
-.ci{flex:1;width:100%;min-height:46px;padding:4px 12px;border:1px solid rgba(60,42,12,.5);border-radius:10px;background:rgba(255,255,255,.6);font-size:18px;letter-spacing:.08em;text-transform:uppercase}
-#nerr{margin:-4px 0 10px;color:#8a2c1a}#nerr:empty{display:none}.nn{margin-top:0}
+.ci{flex:1;width:100%;min-height:46px;padding:4px 9px;border:1px solid rgba(60,42,12,.5);border-radius:10px;background:rgba(255,255,255,.6);font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+#nerr{margin:-4px 0 10px;color:#8a2c1a}#nerr:empty,.nv:empty,#nsharew[hidden],#nnote[hidden]{display:none}.nv{text-align:center}.wide{width:100%}.cf .rs{gap:8px}
+.sc{position:relative}.eye{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font:500 12.5px/1 var(--fb);color:var(--mut)}.nn{margin-top:0}
 .code{text-align:center;font:600 30px/1.2 var(--fd);letter-spacing:.1em;color:#16286b;user-select:text}.nst{text-align:center}
 #nnew[hidden],#nroom[hidden],#nleave[hidden]{display:none}.pl.away .nm,.pl.away .d{opacity:.5}
+.say{display:none}.say svg{width:23px;height:23px}
+.net .pm{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}.net .msg{grid-column:2}.net .say{display:inline-flex;grid-column:3;padding:0}
+.say[aria-expanded=true]{border-color:var(--gold);background:var(--gold);color:#2a1a06}
+.look .pl .tn{display:none}.look .nm{font-size:15.5px}
+.net .bwrap{position:relative}.pops{position:absolute;inset:8px 8px auto;z-index:70;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.bub{max-width:min(100%,340px);padding:7px 14px 8px;border-radius:16px;background:#f6ecd4;color:#2a2014;box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 0 1px rgba(90,64,20,.5);text-align:center;font-size:17px;line-height:1.25;overflow-wrap:anywhere;animation:popin .25s ease-out}
+.bub small{display:block;font-size:12.5px;color:#5a4628}.bub.big span{display:block;font-size:44px;line-height:1.15}
+@keyframes popin{0%{transform:translateY(-10px) scale(.8);opacity:0}}
+.talk{position:absolute;z-index:90;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 24px));padding:12px;border-radius:12px;color-scheme:light;color:#2a2014;background:url(tex/shell.webp) 0 0/256px #f1e6cb;box-shadow:0 16px 44px rgba(0,0,0,.6),inset 0 0 0 1px rgba(90,64,20,.45)}
+.talk[hidden]{display:none}.talk .note{margin:8px 0 0}.talk .note:empty,.log:empty{display:none}.talk :focus-visible{outline-color:#16286b}
+.log{max-height:130px;overflow:auto;margin-bottom:8px;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}.log b{color:#16286b}
+.emo{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-bottom:8px}.emo button{min-height:46px;padding:0;border:0;border-radius:10px;background:none;font-size:26px;line-height:1;cursor:pointer}.emo button:hover{background:rgba(29,60,150,.14)}
+.tx{text-transform:none;letter-spacing:0}
+@media (orientation:landscape) and (max-height:560px){.net .pm{grid-column:2;grid-row:3;align-self:center;grid-template-columns:minmax(0,1fr) 44px}.net .msg{grid-column:1;grid-row:1}.net .say{grid-column:2;grid-row:1}.talk{left:12px;bottom:12px;transform:none}}
 .win{text-align:center}.win svg{width:96px;height:96px;margin:2px auto 10px;display:block}.win p{font-size:17px}
 .dlg.on .win svg{animation:pop .45s ease-out}
 </style>
@@ -305,7 +320,7 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 </div></fieldset>
 <div class="swp" id="netrow"><span id="netv"></span><button class="sec" id="netb" type="button">Sala i enllaç</button></div>
 <p class="note" id="moden">Canviar de rival comença una partida nova i posa el marcador a zero.</p>
-<fieldset class="fs"><legend>Fitxes per jugador</legend><div class="seg" id="nseg">
+<fieldset class="fs" id="numfs"><legend>Fitxes per jugador</legend><div class="seg" id="nseg">
 <input type="radio" name="num" id="f-1" value="1"><label for="f-1">1</label>
 <input type="radio" name="num" id="f-2" value="2"><label for="f-2">2</label>
 <input type="radio" name="num" id="f-3" value="3"><label for="f-3">3</label>
@@ -336,19 +351,28 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 <div class="acts"><button class="go" id="oclose" type="button" data-focus>Fet</button></div>
 </div></div>
 
+<section class="talk" id="talk" aria-label="Reaccions i missatges" hidden>
+<div class="log" id="log"></div>
+<div class="emo" id="emo"></div>
+<form class="rs" id="tform"><input class="ci tx" id="ttext" type="text" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Escriu un missatge" aria-label="Missatge"><button class="sec" type="submit">Envia</button></form>
+<p class="note" id="terr" role="status"></p>
+</section>
+
 <div class="dlg" id="net" role="dialog" aria-modal="true" aria-labelledby="net-t"><div class="card">
 <h2 id="net-t">Jugar en línia</h2>
 <div id="nnew">
 <p class="lead">Cadascú juga des del seu mòbil. Crea una sala i envia l’enllaç a qui vulguis.</p>
 <div class="acts one"><button class="go" id="nmake" type="button" data-focus>Crea una sala</button></div>
-<fieldset class="fs cf"><legend>Tens un codi?</legend><div class="rs"><input class="ci" id="ncode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345" aria-label="Codi de la sala"><button class="sec" id="njoin" type="button">Entra</button></div></fieldset>
+<fieldset class="fs cf"><legend>Tens un codi?</legend><div class="rs"><input class="ci" id="ncode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345" aria-label="Codi de la sala"><button class="sec" id="njoin" type="button">Juga</button><button class="sec" id="nlook" type="button">Mira</button></div></fieldset>
 <p class="note" id="nerr" role="status"></p>
 </div>
 <div id="nroom">
 <p class="code" id="ncur"></p>
 <p class="lead nst" id="nst" aria-live="polite"></p>
-<div class="acts one"><button class="go" id="nshare" type="button">Envia l’enllaç</button></div>
-<p class="note nn">Podeu tancar l’app i continuar més tard: la partida es guarda als dos mòbils.</p>
+<p class="note nv" id="nviews"></p>
+<div class="acts one" id="nsharew"><button class="go" id="nshare" type="button">Envia l’enllaç</button></div>
+<div class="acts one"><button class="sec wide" id="nwatch" type="button">Envia un enllaç només per mirar</button></div>
+<p class="note nn" id="nnote">Podeu tancar l’app i continuar més tard: la partida es guarda als dos mòbils.</p>
 </div>
 <div class="acts two2"><button class="sec" id="nleave" type="button">Surt de la sala</button><button class="sec" id="nclose" type="button">Tanca</button></div>
 </div></div>
@@ -424,25 +448,27 @@ function best1(st,p,ms){let bm=ms[0],bv=-1e9;for(const m of ms){const v=ev(apply
 
 // ---- Textos
 const isAI=p=>mode==='ai'&&p===1;
-const far=p=>mode==='net'?seat(p)===1:isAI(p);        // juga la IA o el rival en línia: aquí no es pot tocar res
-const who=p=>mode==='pvp'?2:seat(p);                // 0 = tu, 1 = la IA o el rival en línia, 2 = blanques o negres
+const look=()=>mode==='net'&&!!net&&net.me===2;       // només mira la partida d'uns altres dos
+const far=p=>look()||(mode==='net'?seat(p)===1:isAI(p));        // juga la IA o el rival en línia: aquí no es pot tocar res
+const who=p=>mode==='pvp'||look()?2:seat(p);                // 0 = tu, 1 = la IA o el rival en línia, 2 = blanques o negres
 const riv=()=>mode==='net'?'El rival':'La IA';
 const side=p=>p===0?'blanques':'negres';
 const T={
-  start:()=>mode!=='pvp'?far(S.turn)?'Comença el rival.':'Comences tu: tira els daus.':'Comencen les blanques: tireu els daus.',
+  start:()=>look()?`Comencen les ${side(S.turn)}.`:mode!=='pvp'?far(S.turn)?'Comença el rival.':'Comences tu: tira els daus.':'Comencen les blanques: tireu els daus.',
   turn:p=>mode==='net'&&far(p)?farMsg():mode!=='pvp'?'Et toca: tira els daus.':`Torn de les ${side(p)}: tireu els daus.`,
   zero:p=>['Has tret un 0 i perds el torn.',`${riv()} ha tret un 0 i perd el torn.`,`Les ${side(p)} han tret un 0 i perden el torn.`][who(p)],
   stuck:p=>['No pots moure cap fitxa i perds el torn.',`${riv()} no pot moure cap fitxa.`,`Les ${side(p)} no poden moure cap fitxa.`][who(p)],
   cap:p=>['Captures una fitxa!',`${riv()} et captura una fitxa!`,`Les ${side(p)} capturen una fitxa!`][who(p)],
   home:p=>['Portes una fitxa a la meta.',`${riv()} porta una fitxa a la meta.`,`Les ${side(p)} porten una fitxa a la meta.`][who(p)]};
 const two=()=>mode==='pvp';
+const picks=p=>look()?`Les ${side(p)} trien quina fitxa mouen…`:'El rival tria quina fitxa mou…';
 // Amb dues persones, les negres tenen els seus daus, tirada i botó (ids acabats en 1); contra la IA tot va als de baix
 const E=(k,p)=>$(k+(two()&&seat(p)===1?'1':''));
 const msg=t=>{$('msg').textContent=t;$('msg1').textContent=t};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const anim=ms=>RM.matches?Promise.resolve():pause(ms);
 // Noms, marcador i fitxa de cada costat: tot va per seient
-function names(){for(const k of[0,1]){const p=seat(k);$('n'+k).textContent=mode!=='pvp'?(k?mode==='net'?'Rival':'IA':'Tu'):p?'Negres':'Blanques';$('s'+k).textContent=$('ps'+k).textContent=score[k];
+function names(){for(const k of[0,1]){const p=seat(k);$('n'+k).textContent=mode!=='pvp'&&!look()?(k?mode==='net'?'Rival':'IA':'Tu'):p?'Negres':'Blanques';$('s'+k).textContent=$('ps'+k).textContent=Math.max(0,score[k]);
   $('cd'+k).className='d p'+p;$('who'+k).querySelector('.d').className='d p'+p;$('ps'+k).setAttribute('aria-label',`Partides guanyades per les ${side(p)}`)}}
 
 // ---- El tauler es construeix un sol cop; després només es mouen les fitxes
@@ -473,7 +499,7 @@ function ui(){const human=!far(S.turn)&&!S.over&&!busy&&S.shown,mv=new Map(human
   const tw=two(),off=busy||S.roll!==null||S.over;
   for(const k of[0,1]){const p=seat(k),b=$(k?'roll1':'roll');$('side'+k).classList.toggle('on',S.turn===p&&!S.over);
     b.disabled=waiting()?false:off||far(S.turn)||tw&&S.turn!==p||!tw&&k===1;
-    b.textContent=waiting()?net.me?'Busca la sala':'Convida un amic':S.over?'Partida acabada':far(S.turn)?mode==='net'?'Torn del rival':'Torn de la IA':tw&&p!==S.turn?`Torn de les ${side(S.turn)}`:S.roll===null||!S.shown?'Tira els daus':S.moves.length?'Mou una fitxa':'Sense moviment'}}
+    b.textContent=waiting()?net.me?'Busca la sala':'Convida un amic':S.over?'Partida acabada':far(S.turn)?look()?'Mires la partida':mode==='net'?'Torn del rival':'Torn de la IA':tw&&p!==S.turn?`Torn de les ${side(S.turn)}`:S.roll===null||!S.shown?'Tira els daus':S.moves.length?'Mou una fitxa':'Sense moviment'}}
 function target(){const m=busy||S.over?null:sel||hov;for(const p of[0,1])$('sp'+seat(p)+'1').classList.toggle('goal',!!m&&m.to===15&&p===S.turn);
   if(!m){tgt.hidden=true;return}const[r,c]=cellOf(S.turn,m.to);
   tgt.className='at tgt p'+S.turn+' k'+seat(S.turn)+(m.to===15?' st en':'')+(m.cap>=0?' cap':'')+(sel?'':' pre');
@@ -501,7 +527,7 @@ async function doRoll(given){if(busy||S.roll!==null||S.over)return;const e=ep,p=
   if(!S.moves.length){msg(S.roll===0?T.zero(p):T.stuck(p));ui();await pause(1400);if(e!==ep)return;busy=false;next(false,false);return}
   if(isAI(p)){msg('La IA pensa…');ui();await pause(650);if(e!==ep)return;busy=false;move(choose(S,p,S.moves));return}
   busy=false;
-  if(far(p)){msg('El rival tria quina fitxa mou…');ui();return}
+  if(far(p)){msg(picks(p));ui();return}
   if(S.moves.length===1){sel=S.moves[0];msg('Només pots moure una fitxa. Toca-la, o toca el lloc marcat.')}else msg('Tria quina fitxa vols moure.');
   ui()}
 async function move(m,given){if(busy||S.over)return;if(mode==='net'&&!given)record(String.fromCharCode(65+m.from));const e=ep,p=S.turn;busy=true;sel=hov=null;
@@ -518,7 +544,7 @@ async function move(m,given){if(busy||S.over)return;if(mode==='net'&&!given)reco
   S.pos=apply(S,p,m).pos;restack();
   let t='';if(m.cap>=0)t=T.cap(p)+' ';if(m.to===15)t+=T.home(p)+' ';
   if(S.pos[p].every(x=>x===15)){S.over=true;S.roll=null;S.shown=false;score[seat(p)]++;save();names();busy=false;ui();
-    $('wt').textContent=mode!=='pvp'?(!far(p)?'Has guanyat!':mode==='net'?'Guanya el rival':'Guanya la IA'):`Guanyen les ${side(p)}!`;
+    $('again').textContent=look()?'Tanca':'Torna a jugar';$('wt').textContent=mode!=='pvp'&&!look()?(!far(p)?'Has guanyat!':mode==='net'?'Guanya el rival':'Guanya la IA'):`Guanyen les ${side(p)}!`;
     $('wp').textContent=`Marcador: ${$('n1').textContent} ${score[1]} – ${score[0]} ${$('n0').textContent}`;
     await pause(RM.matches?0:350);if(e!==ep)return;openDlg('win');return}
   const extra=ROS.has(m.to);if(extra){t+='Roseta: tirada extra.';bloom(m.to,p)}
@@ -548,19 +574,21 @@ function paint(){ep++;sel=hov=null;busy=false;seq=num;closeDlg('win');
 // a l'inici i «a» la llista d'accions, un caràcter per acció (0-f: els 4 daus; A-O: la casella d'on surt la fitxa moguda).
 // Amb això n'hi ha prou per refer-la, i qui torna després d'una desconnexió es posa al dia amb un sol missatge.
 // Només pot actuar qui té el torn; si hi ha dues versions, mana la més avançada.
-// Els missatges passen per tres servidors MQTT públics i gratuïts alhora: si un falla, queden els altres. No porten cap dada personal.
+// Els missatges passen per tres servidors MQTT públics i gratuïts alhora: si un falla, queden els altres. Van xifrats amb el codi de la sala, que no hi surt mai.
 // El tercer va pel port 443, per a les xarxes que tanquen la resta; demana un usuari i una clau que són públics i iguals per a tothom.
 const HUBS=[['wss://broker.emqx.io:8084/mqtt'],['wss://broker.hivemq.com:8884/mqtt'],['wss://public.cloud.shiftr.io/','public','public']],ABC='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const LINK='https://sergimg18-ship-it.github.io/joc-ur/#sala=';
 const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>ABC[x%ABC.length]).join('');
 const pretty=c=>c.slice(0,4)+'-'+c.slice(4);
-let net=null,socks=[],done=0,seen=0,met=false,gone=false,full=false,idle=0,stat='';
+let net=null,socks=[],done=0,seen=0,met=false,gone=false,idle=0,guest=null,seats=[0,0],views=new Map(),stat='';
 const waiting=()=>mode==='net'&&!met;
-const online=()=>socks.some(x=>x.up()),here=()=>Date.now()-seen<20000;
+const online=()=>socks.some(x=>x.up()),here=()=>look()?seats.every(x=>Date.now()-x<20000):Date.now()-seen<20000;
+// Quanta gent mira: cada espectador fa saber que hi és cada pocs segons
+const crowd=()=>{let n=0;for(const[k,t]of views)if(Date.now()-t<20000)n++;else views.delete(k);return n},crowdT=n=>n?n===1?'1 mira':n+' miren':'';
 const int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
 // Tot el que arriba de fora es comprova abans de fer-ne res
-const good=o=>!!o&&typeof o==='object'&&typeof o.id==='string'&&/^\w{1,24}$/.test(o.id)&&typeof o.gid==='string'&&int(o.g,-1,1e6)&&int(o.n,1,7)&&Array.isArray(o.s)&&o.s.length===2&&o.s.every(x=>int(x,0,1e6))&&typeof o.a==='string'&&o.a.length<6000;
-try{const o=JSON.parse(localStorage.getItem('ur-net')||'null');if(good(o)&&/^[2-9A-Z]{8}$/.test(o.code)&&int(o.me,0,1)&&sim(o.n,Math.max(0,o.g),o.a))net=o}catch(e){}
+const good=o=>!!o&&typeof o==='object'&&typeof o.id==='string'&&/^\w{1,24}$/.test(o.id)&&typeof o.gid==='string'&&int(o.g,-1,1e6)&&int(o.n,1,7)&&Array.isArray(o.s)&&o.s.length===2&&o.s.every(x=>int(x,-1,1e6))&&int(o.z,0,1e6)&&typeof o.a==='string'&&o.a.length<6000;
+try{const o=JSON.parse(localStorage.getItem('ur-net')||'null');if(o)o.z=o.z||0;if(good(o)&&/^[2-9A-Z]{8}$/.test(o.code)&&int(o.me,0,2)&&sim(o.n,Math.max(0,o.g),o.a))net=o}catch(e){}
 const keep=()=>{try{net?localStorage.setItem('ur-net',JSON.stringify(net)):localStorage.removeItem('ur-net')}catch(e){}};
 // Refà una partida a partir de la llista d'accions; torna null si alguna no és legal
 function sim(n,g,a){const st={pos:[Array(n).fill(0),Array(n).fill(0)],turn:g%2,roll:null,dice:[],moves:[],over:false,shown:false};
@@ -571,7 +599,7 @@ function sim(n,g,a){const st={pos:[Array(n).fill(0),Array(n).fill(0)],turn:g%2,r
       if(st.pos[st.turn].every(x=>x===15))st.over=true;else if(!ROS.has(m.to))st.turn=1-st.turn}}
   st.shown=st.roll!==null;return st}
 // Client MQTT 3.1.1 mínim sobre WebSocket: connectar, subscriure's a la sala, publicar i mantenir viva la connexió
-function hub([url,user,pass],topic,onmsg,onready){let ws,ok=false,dead=false,wait=1000,timer=0,last=0,buf=new Uint8Array(0);
+function hub([url,user,pass],{topic,key},onmsg,onready){let tx=Promise.resolve(),rx=tx,ws,ok=false,dead=false,wait=1000,timer=0,last=0,buf=new Uint8Array(0);
   const str=t=>{const b=new TextEncoder().encode(t);return[b.length>>8,b.length&255,...b]};
   const send=(h,b)=>{let n=b.length;const l=[];do{let x=n&127;n>>=7;if(n)x|=128;l.push(x)}while(n);try{ws.send(new Uint8Array([h,...l,...b]))}catch(e){}};
   function open(){clearTimeout(timer);ok=false;buf=new Uint8Array(0);last=Date.now();let w;try{w=ws=new WebSocket(url,'mqtt')}catch(e){return}
@@ -582,76 +610,132 @@ function hub([url,user,pass],topic,onmsg,onready){let ws,ok=false,dead=false,wai
         if(buf.length<i+n)return;const h=buf[0],b=buf.slice(i,i+n);buf=buf.slice(i+n);
         if(h>>4===2){if(b[1]===0)send(0x82,[0,1,...str(topic+'/+'),0]);else w.close()}
         else if(h>>4===9){ok=true;wait=1000;onready()}
-        else if(h>>4===3){const k=(b[0]<<8)+b[1],dec=new TextDecoder(),q=h>>1&3;let o=null;try{o=JSON.parse(dec.decode(b.slice(2+k+(q?2:0))))}catch(x){}
-          if(o)onmsg(dec.decode(b.slice(2,2+k)).slice(topic.length+1),!!(h&1),o)}}};
+        else if(h>>4===3){const k=(b[0]<<8)+b[1],dec=new TextDecoder(),q=h>>1&3;const c=b.slice(2+k+(q?2:0)),from=dec.decode(b.slice(2,2+k)).slice(topic.length+1);
+          rx=rx.then(async()=>{const o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:c.slice(0,12),additionalData:new TextEncoder().encode(from)},key,c.slice(12))));if(o&&!dead)onmsg(from,!!(h&1),o)}).catch(()=>{})}}};
     w.onclose=()=>{if(w!==ws||dead)return;ok=false;timer=setTimeout(open,wait);wait=Math.min(wait*2,15000)}}
   const beat=setInterval(()=>{if(ok)send(0xC0,[]);if(Date.now()-last>60000&&!document.hidden)api.again()},25000);
   const api={up:()=>ok,again(){const o=ws;ws=null;try{o&&o.close()}catch(e){}open()},
-    pub(t,o){if(ok)send(0x31,[...str(topic+'/'+t),...new TextEncoder().encode(JSON.stringify(o))])},
-    end(){dead=true;ok=false;clearInterval(beat);clearTimeout(timer);try{ws.close()}catch(e){}}};
+    pub(t,o,live){if(!ok)return;const d=new TextEncoder().encode(JSON.stringify(o)),iv=crypto.getRandomValues(new Uint8Array(12));
+      tx=tx.then(async()=>{const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(t)},key,d));send(live?0x30:0x31,[...str(topic+'/'+t),...iv,...c])}).catch(()=>{})},
+    end(){dead=true;ok=false;clearInterval(beat);clearTimeout(timer);setTimeout(()=>{try{ws.close()}catch(e){}},600)}};   // dona temps a enviar l'últim missatge
   open();return api}
-function push(extra){if(!net)return;keep();if(net.me&&!met&&!extra)return;const{id,gid,g,n,s,a}=net;for(const x of socks)x.pub(String(net.me),{id,gid,g,n,s,a,...extra})}
+function push(extra){if(!net)return;keep();
+  if(net.me===2){for(const x of socks)x.pub('v',{id:net.id,off:extra?1:0},true);return}
+  if(net.me&&!met&&!extra)return;const{id,gid,g,n,s,z,a}=net;for(const x of socks)x.pub(String(net.me),{id,gid,g,n,s,z,a,...extra})}
 function record(ch){net.a+=ch;done=net.a.length;push()}
 const newer=(x,y)=>x.g!==y.g?x.g>y.g:x.a.length!==y.a.length?x.a.length>y.a.length:x.n>y.n;
-function hear(from,old,o){if(mode!=='net'||!net||from!==String(1-net.me)||!good(o))return;
+function hear(from,old,o){if(mode!=='net'||!net)return;
+  if(from==='v'){if(typeof o.id==='string'&&/^\w{1,24}$/.test(o.id)){if(o.off)views.delete(o.id);else if(views.size<200){const nou=!views.has(o.id);views.set(o.id,Date.now());if(nou&&o.id!==net.id&&!document.hidden)push()}tick()}return}
+  if(from==='c'){heard(o);return}
+  if(!good(o)||from!=='0'&&from!=='1')return;
+  if(net.me===2){watch(+from,old,o);return}
+  if(from!==String(1-net.me))return;
   if(o.x){if(!net.gid&&net.me&&!met){gone=true;tick();return}
     if(o.id!==net.gid)return;met=false;seen=0;
     if(net.me)gone=true;else{net.gid='';net.g+=2-net.g%2;net.s=[0,0];net.a='';load();push()}
     tick();msg('El rival ha sortit de la sala.');return}
-  if(net.me&&o.gid&&o.gid!==net.id){if(!met||net.gid===o.id){full=true;met=false;tick()}return}
+  if(net.me&&o.gid&&o.gid!==net.id){if(!met||net.gid===o.id){const c=net.code;seatUp(c);watch(0,old,o);msg('La sala ja té dos jugadors: hi has entrat per mirar.')}return}
   if(net.gid&&net.gid!==o.id)return;
-  const first=!met,cold=!old&&!o.off&&!here();net.gid=o.id;met=true;gone=full=false;if(!old)seen=o.off?0:Date.now();
-  if(newer(o,net)&&sim(o.n,Math.max(0,o.g),o.a)){const same=o.g===net.g&&o.n===net.n&&o.a.startsWith(net.a)&&o.a.length-done<=6,cut=!same&&o.g>net.g&&started();
-    net.g=o.g;net.n=o.n;net.s=o.s;net.a=o.a;keep();
-    if(!same){load();if(cut)msg('El rival ha començat una partida nova. '+T.start())}}
-  else if(newer(net,o))push();
+  const first=!met,cold=!old&&!o.off&&!here();net.gid=o.id;met=true;gone=false;if(!old)seen=o.off?0:Date.now();
+  adopt(o);if(newer(net,o)||net.z>o.z)push();
   if(first||cold)push();
   if(first){ui();if(!busy&&S.roll===null&&!S.over)msg('Ja hi sou tots dos. '+(net.a?T.turn(S.turn):T.start()));closeDlg('net')}
   tick()}
+// Agafa la versió rebuda si va més avançada que la que tenim
+// «z» compta les vegades que s'ha posat el marcador a zero, perquè una versió vella no el pugui tornar a omplir
+function adopt(o){const wiped=o.z>net.z,mine=net.z>o.z,was=net.g;let cut=false,jump=false;
+  if(newer(o,net)&&sim(o.n,Math.max(0,o.g),o.a)){const same=o.g===net.g&&o.n===net.n&&o.a.startsWith(net.a)&&o.a.length-done<=6;cut=!same&&o.g>net.g&&started();jump=!same;
+    net.s=mine?(o.g===net.g?net.s:[0,0]):o.s;net.g=o.g;net.n=o.n;net.a=o.a}
+  else if(wiped)net.s=o.g===net.g?o.s:[0,0];
+  else return;
+  if(wiped)net.z=o.z;keep();
+  if(jump){load();if(cut)msg((look()?'Comença una partida nova. ':'El rival ha començat una partida nova. ')+T.start())}else{tally();names()}
+  if(wiped&&was>=0)pop('','Marcador a zero')}
+const tally=()=>{for(const p of[0,1])score[seat(p)]=net.s[p]+(S.over&&S.pos[p].every(x=>x===15)?1:0)};
+// Si la partida ja s'ha acabat, el punt de qui ha guanyat ja hi és sumat: s'hi posa -1 perquè quedi a zero
+function wipe(){net.s=[0,1].map(p=>S.over&&S.pos[p].every(x=>x===15)?-1:0);net.z++;tally();names();push()}
+// Espectador: segueix el que publiquen els dos jugadors. De les negres només se'n fa cas si són el convidat que reconeix l'amfitrió
+function watch(k,old,o){if(k===0){if(o.x){if(!net.gid||net.gid===o.id){gone=true;met=false;tick()}return}
+    net.gid=o.id;guest=o.gid;gone=false}
+  else if(o.id!==guest||o.x)return;
+  const first=!met;met=true;if(!old)seats[k]=o.off?0:Date.now();
+  adopt(o);if(first){ui();closeDlg('net');if(!busy&&S.roll===null&&!S.over)msg('Estàs mirant la partida. '+farMsg())}tick()}
+function seatUp(c){net={code:c,me:2,id:net&&net.code===c?net.id:rnd(12),gid:'',g:-1,n:num,s:[0,0],z:0,a:''};met=gone=false;guest=null;seats=[0,0];swap=false;save();keep();applyMode();load();push()}
 // Posa al tauler la partida guardada, de cop
 function load(){num=net.n;S=sim(net.n,Math.max(0,net.g),net.a);done=net.a.length;
-  for(const p of[0,1])score[seat(p)]=net.s[p]+(S.over&&S.pos[p].every(x=>x===15)?1:0);
-  paint();
-  if(S.over)msg('Partida acabada. Toca «Nova partida», a dalt, per tornar a jugar.');
+  tally();paint();
+  if(S.over)msg('Partida acabada. '+(look()?'Si en comencen una altra, la veuràs aquí.':'Toca «Nova partida», a dalt, per tornar a jugar.'));
   else if(waiting()||S.roll===null)msg(waiting()?farMsg():net.a?T.turn(S.turn):T.start());
-  else if(far(S.turn))msg('El rival tria quina fitxa mou…');
+  else if(far(S.turn))msg(picks(S.turn));
   else{if(S.moves.length===1)sel=S.moves[0];msg('Tria quina fitxa vols moure.');ui()}}
-function netNew(){if(net.me&&!met){openNet();return}
-  net.g+=S.over||started()?1:2;net.n=num;net.s=[score[seat(0)],score[seat(1)]];net.a='';load();push()}
-const farMsg=()=>full?'Aquesta sala ja és plena.':gone?'Aquesta sala s’ha tancat.':!online()?'Sense connexió amb el servidor. Es torna a provar sol.':!met?net.me?'S’està buscant la sala. Si triga, comprova el codi.':'S’espera que algú entri a la sala.':here()?'Torn del rival.':'El rival no està connectat. Quan torni, continuareu.';
-function tick(){if(mode!=='net'||!net)return;const t=[online(),met,here(),gone,full].join();$('who1').classList.toggle('away',!met||!here());
+function netNew(){if(look()){closeDlg('win');return}
+  if(net.me&&!met){openNet();return}
+  net.g+=S.over||started()?1:2;net.n=num;net.s=[0,1].map(p=>Math.max(0,score[seat(p)]));net.a='';load();push()}
+const farMsg=()=>gone?'Aquesta sala s’ha tancat.':!online()?'Sense connexió amb el servidor. Es torna a provar sol.':!met?net.me?'S’està buscant la sala. Si triga, comprova el codi.':'S’espera que algú entri a la sala.':look()?guest===''?'S’espera que arribi l’altre jugador.':here()?S.over?'Partida acabada.':`Torn de les ${side(S.turn)}.`:'Hi ha algun jugador desconnectat. Quan torni, continuaran.':here()?'Torn del rival.':'El rival no està connectat. Quan torni, continuareu.';
+function tick(){if(mode!=='net'||!net)return;const n=crowd(),t=[online(),met,here(),gone,guest,n].join(),lk=look(),dead=k=>lk?Date.now()-seats[k]>=20000:k===1&&!here();
+  for(const k of[0,1])$('who'+k).classList.toggle('away',(lk||k===1)&&!met||dead(k));$('eye').textContent=crowdT(n);
   if(t===stat)return;stat=t;netUI();if(S&&!busy&&!S.over&&(waiting()||far(S.turn)&&S.roll===null)){msg(farMsg());ui()}}
 function netUI(){const m=!!net&&mode==='net';$('nnew').hidden=m;$('nroom').hidden=$('nleave').hidden=!m;if(!m)return;
-  $('ncur').textContent=pretty(net.code);$('nst').textContent=met&&here()&&online()?'El rival està connectat.':met&&here()?'Sense connexió amb el servidor. Es torna a provar sol.':farMsg();$('nshare').hidden=!!net.me}
-function connect(){hush();stat='';seen=0;met=!!net.gid&&net.g>=0;gone=full=false;const t='joc-ur/v1/'+net.code;socks=HUBS.map(u=>hub(u,t,hear,()=>{push();tick()}))}
-function hush(){socks.forEach(x=>x.end());socks=[]}
-function enter(){mode='net';swap=!!net.me;save();keep();connect();applyMode();load();tick()}
-function makeRoom(){net={code:rnd(8),me:0,id:rnd(12),gid:'',g:0,n:num,s:[0,0],a:''};enter();netUI()}
-function joinRoom(t){const u=String(t).toUpperCase(),c=(u.match(/SALA=([^&]*)/)||[0,u])[1].replace(/[^0-9A-Z]/g,'');if(c.length!==8||[...c].some(x=>!ABC.includes(x)))return false;
-  if(!net||net.code!==c){if(net&&mode==='net')push({x:1});net={code:c,me:1,id:rnd(12),gid:'',g:-1,n:num,s:[0,0],a:''}}
+  $('ncur').textContent=pretty(net.code);$('nviews').textContent=crowd()?crowdT(crowd())+' la partida.':'';$('nnote').hidden=look();$('nst').textContent=look()?'Hi ets per mirar. '+farMsg():met&&here()&&online()?'El rival està connectat.':met&&here()?'Sense connexió amb el servidor. Es torna a provar sol.':farMsg();$('nsharew').hidden=!!net.me}
+function connect(){hush();stat='';seen=0;met=!!net.gid&&net.g>=0;gone=false;guest=null;seats=[0,0];views.clear();const me=++turnC;
+  secret(net.code).then(k=>{if(me===turnC)socks=HUBS.map(u=>hub(u,k,hear,()=>{push();tick()}))}).catch(()=>{})}
+// Del codi de la sala en surten l'adreça on es troben els mòbils i la clau de xifrat; és lent expressament, perquè no es pugui endevinar provant codis
+let turnC=0,logOf='';
+async function secret(code){const e=new TextEncoder(),b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('joc-ur/v2'),iterations:200000},await crypto.subtle.importKey('raw',e.encode(code),'PBKDF2',false,['deriveBits']),384));
+  return{topic:'joc-ur/v2/'+[...b.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join(''),key:await crypto.subtle.importKey('raw',b.slice(16),'AES-GCM',false,['encrypt','decrypt'])}}
+function hush(){turnC++;socks.forEach(x=>x.end());socks=[]}
+function enter(){mode='net';if(logOf!==net.code){logOf=net.code;$('log').textContent=''}swap=net.me===1;save();keep();connect();applyMode();load();tick()}
+function makeRoom(){net={code:rnd(8),me:0,id:rnd(12),gid:'',g:0,n:num,s:[0,0],z:0,a:''};enter();netUI()}
+function joinRoom(t,only){const u=String(t).toUpperCase(),c=(u.match(/(?:SALA|MIRA)=([^&]*)/)||[0,u])[1].replace(/[^0-9A-Z]/g,'');if(c.length!==8||[...c].some(x=>!ABC.includes(x)))return false;
+  only=only||/MIRA=/.test(u);
+  if(!net||net.code!==c||net.me===2&&!only){if(net&&mode==='net')push({x:1});net={code:c,me:only?2:1,id:rnd(12),gid:'',g:-1,n:num,s:[0,0],z:0,a:''}}
   enter();return true}
-function openNet(){if(net&&mode!=='net')enter();$('nerr').textContent='';$('ncode').value='';$('nshare').textContent='Envia l’enllaç';netUI();openDlg('net')}
+function openNet(){if(net&&mode!=='net')enter();$('nerr').textContent='';$('ncode').value='';$('nshare').textContent='Envia l’enllaç';$('nwatch').textContent='Envia un enllaç només per mirar';netUI();openDlg('net')}
 // Canviar de rival a les opcions només desa la sala; sortir-ne l'esborra i avisa l'altre
-function offline(m){if(mode==='net'&&net)push({off:1});hush();$('who1').classList.remove('away');mode=m;score=[0,0];swap=false;save()}
+function offline(m){if(mode==='net'&&net)push({off:1});hush();$('who0').classList.remove('away');$('who1').classList.remove('away');$('eye').textContent='';mode=m;score=[0,0];swap=false;save()}
 $('nmake').addEventListener('click',makeRoom);
-$('njoin').addEventListener('click',()=>{if(joinRoom($('ncode').value)){netUI()}else $('nerr').textContent='El codi té 8 lletres i números. Revisa’l, o obre l’enllaç que t’han enviat.'});
+for(const[b,only]of[['njoin',false],['nlook',true]])$(b).addEventListener('click',()=>{if(joinRoom($('ncode').value,only)){netUI()}else $('nerr').textContent='El codi té 8 lletres i números. Revisa’l, o obre l’enllaç que t’han enviat.'});
 $('ncode').addEventListener('keydown',e=>{if(e.key==='Enter')$('njoin').click()});
 $('nclose').addEventListener('click',()=>closeDlg('net'));
 let sure=0;
 $('nleave').addEventListener('click',()=>{const b=$('nleave');if(!sure){b.textContent='Segur? Toca un altre cop';sure=setTimeout(()=>{sure=0;b.textContent='Surt de la sala'},4000);return}
   clearTimeout(sure);sure=0;b.textContent='Surt de la sala';push({x:1});const old=socks;socks=[];setTimeout(()=>old.forEach(x=>x.end()),600);net=null;keep();offline('ai');closeDlg('net');applyMode();newGame(true)});
-$('nshare').addEventListener('click',async()=>{const url=LINK+net.code,b=$('nshare');
-  try{if(navigator.share){await navigator.share({title:'Joc Reial d’Ur',text:`Juguem al Joc Reial d’Ur? Obre l’enllaç o entra amb el codi ${pretty(net.code)}:`,url});return}}catch(e){if(e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(url);b.textContent='Enllaç copiat'}catch(e){b.textContent='Passa-li el codi de dalt'}});
+async function share(b,url,text){
+  try{if(navigator.share){await navigator.share({title:'Joc Reial d’Ur',text,url});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);b.textContent='Enllaç copiat'}catch(e){b.textContent='Passa-li el codi de dalt'}}
+$('nshare').addEventListener('click',()=>share($('nshare'),LINK+net.code,`Juguem al Joc Reial d’Ur? Obre l’enllaç o entra amb el codi ${pretty(net.code)}:`));
+$('nwatch').addEventListener('click',()=>share($('nwatch'),LINK.replace('sala=','mira=')+net.code,'Mira en directe la nostra partida del Joc Reial d’Ur:'));
 setInterval(()=>{if(mode!=='net'||!net||!S)return;if(busy){idle=Date.now();return}
   if(S.over||done>=net.a.length||Date.now()-idle<500)return;const ch=net.a[done++];
   if(S.roll===null)doRoll([...parseInt(ch,16).toString(2).padStart(4,'0')].map(Number));
   else{const m=S.moves.find(x=>x.from===ch.charCodeAt(0)-65);if(m)move(m,true);else load()}},200);
+// Reaccions i missatges curts: no es guarden enlloc, només els veu qui és a la sala en aquell moment
+const EMO=['👏','😂','😮','😡','😢','🔥','🍀','👍'],heardK=new Set(),lastBy=new Map();let said=0;
+$('emo').innerHTML=EMO.map((e,i)=>`<button type="button" data-e="${i}" aria-label="Envia ${e}">${e}</button>`).join('');
+const by=m=>m===2?'Públic':look()?(m?'Negres':'Blanques'):'Rival';
+function pop(name,text,big){const d=document.createElement('div'),n=document.createElement('small'),t=document.createElement('span');d.className='bub'+(big?' big':'');n.textContent=name;t.textContent=text;if(name)d.append(n);d.append(t);
+  const box=$('pops');box.append(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),big?3500:6000);
+  if(name){const l=document.createElement('div'),b=document.createElement('b');b.textContent=name+': ';l.append(b,text);$('log').append(l);while($('log').children.length>30)$('log').firstChild.remove();$('log').scrollTop=1e6}}
+function heard(o){if(typeof o.id!=='string'||o.id===net.id||typeof o.k!=='string'||o.k.length>20||heardK.has(o.k)||!int(o.m,0,2))return;
+  if(o.m===1-net.me&&o.id!==net.gid)return;
+  heardK.add(o.k);if(heardK.size>300)heardK.delete(heardK.values().next().value);
+  if(Date.now()-(lastBy.get(o.id)||0)<400)return;if(lastBy.size>200)lastBy.clear();lastBy.set(o.id,Date.now());
+  if(int(o.e,0,EMO.length-1))pop(by(o.m),EMO[o.e],true);
+  else if(typeof o.t==='string'&&o.t.trim())pop(by(o.m),o.t.trim().slice(0,80))}
+function say(o){if(!online()){$('terr').textContent='Ara no hi ha connexió. Torna-ho a provar d’aquí a un moment.';return false}
+  $('terr').textContent='';if(Date.now()-said<700)return false;said=Date.now();const m={id:net.id,m:net.me,k:rnd(10),...o};for(const x of socks)x.pub('c',m,true);
+  pop('Tu',o.t||EMO[o.e],!o.t);return true}
+function talk(on){$('talk').hidden=!on;$('sayb').setAttribute('aria-expanded',on);if(on){$('terr').textContent='';$('log').scrollTop=1e6}}
+$('sayb').addEventListener('click',()=>talk($('talk').hidden));
+$('emo').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&say({e:+b.dataset.e}))talk(false)});
+$('tform').addEventListener('submit',e=>{e.preventDefault();const t=$('ttext').value.trim();if(t&&say({t})){$('ttext').value='';$('ttext').blur();talk(false)}});
+document.addEventListener('pointerdown',e=>{if(!$('talk').hidden&&!e.target.closest('#talk,#sayb'))talk(false)});
+$('talk').addEventListener('keydown',e=>{if(e.key==='Escape'){talk(false);$('sayb').focus()}});
 setInterval(tick,1000);setInterval(()=>{if(mode==='net'&&!document.hidden)push()},8000);
 // En tornar a l'app, les connexions d'abans poden ser mortes: se'n fan de noves
 document.addEventListener('visibilitychange',()=>{if(mode!=='net')return;if(document.hidden)push({off:1});else{socks.forEach(x=>x.again());tick()}});
 addEventListener('online',()=>{if(mode==='net')socks.forEach(x=>x.again())});
-function fromHash(){const h=location.hash;if(!/sala=/i.test(h))return false;history.replaceState(null,'',location.pathname+location.search);return joinRoom(h)}
+function fromHash(){const h=location.hash;if(!/(sala|mira)=/i.test(h))return false;history.replaceState(null,'',location.pathname+location.search);return joinRoom(h)}
 addEventListener('hashchange',fromHash);
 
 // ---- Tocs i ratolí
@@ -687,12 +771,12 @@ function setBg(v){bg=v;document.documentElement.dataset.bg=v;const m=document.qu
 const started=()=>!S.over&&(S.roll!==null||S.pos.some(a=>a.some(x=>x>0)));
 function numNote(){$('numn').textContent=num!==S.pos[0].length&&started()?'En tancar les opcions començarà una partida nova; el marcador es conserva.':num===7?'7 és el nombre del joc original.':'Amb menys fitxes, la partida és més curta. L’original es juga amb 7.'}
 function closeOpts(){closeDlg('opts');if(num!==S.pos[0].length)newGame()}
-function syncOpts(){$('m-'+mode).checked=true;$('l-'+lvl).checked=true;$('f-'+num).checked=true;numNote();$('b-'+bg).checked=true;$('lvlfs').hidden=mode!=='ai';$('scfs').hidden=mode==='net';$('netrow').hidden=mode!=='net';$('moden').hidden=mode==='net';$('netv').textContent=mode==='net'?'Sala '+pretty(net.code):'';for(const k of['altfs','altn','swp','swn'])$(k).hidden=mode!=='pvp';$('swv').textContent=`A baix, les ${side(seat(0))}`;$('a-'+(+alt)).checked=true;
-  $('rsv').textContent=`${$('n1').textContent} ${score[1]} – ${score[0]} ${$('n0').textContent}`;const z=!score[0]&&!score[1];$('rsb').disabled=z;$('rsb').textContent=z?'Ja és a zero':'Posa’l a zero'}
+function syncOpts(){$('m-'+mode).checked=true;$('l-'+lvl).checked=true;$('f-'+num).checked=true;numNote();$('b-'+bg).checked=true;$('lvlfs').hidden=mode!=='ai';$('scfs').hidden=look();$('netrow').hidden=mode!=='net';$('numfs').hidden=$('numn').hidden=look();$('moden').hidden=mode==='net';$('netv').textContent=mode==='net'?'Sala '+pretty(net.code):'';for(const k of['altfs','altn','swp','swn'])$(k).hidden=mode!=='pvp';$('swv').textContent=`A baix, les ${side(seat(0))}`;$('a-'+(+alt)).checked=true;
+  $('rsv').textContent=`${$('n1').textContent} ${Math.max(0,score[1])} – ${Math.max(0,score[0])} ${$('n0').textContent}`;const z=score[0]<1&&score[1]<1;$('rsb').disabled=z;$('rsb').textContent=z?'Ja és a zero':'Posa’l a zero'}
 // Canvi de colors a mà: partida nova amb els colors girats, sense tocar el marcador
 $('swb').addEventListener('click',()=>{swap=!swap;save();closeDlg('opts');newGame(true);msg('Canvi de colors. '+T.start())});
 // Reiniciar el marcador no toca la partida en curs
-$('rsb').addEventListener('click',()=>{score=[0,0];save();names();syncOpts();$('oclose').focus({preventScroll:true})});
+$('rsb').addEventListener('click',()=>{if(mode==='net')wipe();else{score=[0,0];save();names()}syncOpts();$('oclose').focus({preventScroll:true})});
 $('optb').addEventListener('click',()=>{syncOpts();openDlg('opts')});
 $('oclose').addEventListener('click',closeOpts);
 $('netb').addEventListener('click',()=>{closeOpts();openNet()});
@@ -705,7 +789,7 @@ $('opts').addEventListener('change',e=>{const t=e.target;
   else if(t.name==='bg'){setBg(t.value);save()}});
 // «Nova partida»: si n'hi ha una a mitges, cal tocar dues vegades perquè no es perdi per un toc sense voler
 let arm=0,ARM='';const ARMS=['Toca el botó un altre cop per deixar aquesta partida i començar-ne una de nova.','Toqueu el botó un altre cop per començar una partida nova.'];
-$('newb').addEventListener('click',()=>{const b=$('newb'),mid=started();
+$('newb').addEventListener('click',()=>{if(look()){openNet();return}const b=$('newb'),mid=started();
   if(mid&&!arm){const prev=$('msg').textContent;ARM=ARMS[+two()];b.classList.add('arm');msg(ARM);
     arm=setTimeout(()=>{arm=0;b.classList.remove('arm');if($('msg').textContent===ARM)msg(prev)},4000);return}
   clearTimeout(arm);arm=0;b.classList.remove('arm');newGame()});
@@ -725,7 +809,7 @@ function fit(){const W=bw.clientWidth,H=bw.clientHeight;if(W<40||H<40)return;let
   board.classList.toggle('h',!!h);board.classList.toggle('sm',s<40);
   // On van el títol i els botons de costat: arran del tauler, a l'alçada del bloc gran
   const ws=$('wrap').style,n=h?8:3;ws.setProperty('--s2',s+'px');ws.setProperty('--bh',(n*s+(n-1)*q.g)/2+q.f1+'px');ws.setProperty('--ry',bw.offsetTop+H/2-(h?0:2*(s+q.g))+'px')}
-function applyMode(){$('wrap').classList.toggle('two',two());$('side1').hidden=!two();fit()}
+function applyMode(){$('wrap').classList.toggle('two',two());$('wrap').classList.toggle('net',mode==='net');$('wrap').classList.toggle('look',look());if(mode!=='net')talk(false);$('side1').hidden=!two();fit()}
 build();setBg(bg);if(mode==='net'&&!net){mode='ai';swap=false}applyMode();new ResizeObserver(fit).observe(bw);
 if(!fromHash()){if(mode==='net')enter();else newGame()}
 }
