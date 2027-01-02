@@ -269,6 +269,11 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 .swp{margin:0 0 14px}.swp[hidden]{display:none}.rs,.swp{display:flex;align-items:center;justify-content:space-between;gap:12px}.rs span,.swp span{font-weight:700}
 .sec{flex:none;white-space:nowrap;min-height:46px;padding:4px 14px;border-radius:10px;border:1px solid rgba(60,42,12,.5);background:rgba(255,255,255,.4);font-weight:700;color:#16286b;cursor:pointer}.sec:disabled{color:#7d6c4c;font-weight:500;cursor:default}
 .note{margin:-6px 0 14px;font-size:14.5px;color:#5a4628}
+.acts.one{margin:4px 0 16px}.acts.two2{margin-top:4px}.two2 .sec{flex:1}
+.ci{flex:1;width:100%;min-height:46px;padding:4px 12px;border:1px solid rgba(60,42,12,.5);border-radius:10px;background:rgba(255,255,255,.6);font-size:18px;letter-spacing:.08em;text-transform:uppercase}
+#nerr{margin:-4px 0 10px;color:#8a2c1a}#nerr:empty{display:none}.nn{margin-top:0}
+.code{text-align:center;font:600 30px/1.2 var(--fd);letter-spacing:.1em;color:#16286b;user-select:text}.nst{text-align:center}
+#nnew[hidden],#nroom[hidden],#nleave[hidden]{display:none}.pl.away .nm,.pl.away .d{opacity:.5}
 .win{text-align:center}.win svg{width:96px;height:96px;margin:2px auto 10px;display:block}.win p{font-size:17px}
 .dlg.on .win svg{animation:pop .45s ease-out}
 </style>
@@ -296,8 +301,10 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 <fieldset class="fs"><legend>Rival</legend><div class="seg">
 <input type="radio" name="mode" id="m-ai" value="ai"><label for="m-ai">Contra la IA</label>
 <input type="radio" name="mode" id="m-pvp" value="pvp"><label for="m-pvp">Dos jugadors</label>
+<input type="radio" name="mode" id="m-net" value="net"><label for="m-net">En línia</label>
 </div></fieldset>
-<p class="note">Canviar de rival comença una partida nova i posa el marcador a zero.</p>
+<div class="swp" id="netrow"><span id="netv"></span><button class="sec" id="netb" type="button">Sala i enllaç</button></div>
+<p class="note" id="moden">Canviar de rival comença una partida nova i posa el marcador a zero.</p>
 <fieldset class="fs"><legend>Fitxes per jugador</legend><div class="seg" id="nseg">
 <input type="radio" name="num" id="f-1" value="1"><label for="f-1">1</label>
 <input type="radio" name="num" id="f-2" value="2"><label for="f-2">2</label>
@@ -325,8 +332,25 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 <input type="radio" name="bg" id="b-sorra" value="sorra"><label for="b-sorra"><span class="sw b"></span>Sorra</label>
 <input type="radio" name="bg" id="b-noguera" value="noguera"><label for="b-noguera"><span class="sw c"></span>Noguera</label>
 </div></fieldset>
-<fieldset class="fs"><legend>Marcador</legend><div class="rs"><span id="rsv" aria-live="polite"></span><button class="sec" id="rsb" type="button">Posa’l a zero</button></div></fieldset>
+<fieldset class="fs" id="scfs"><legend>Marcador</legend><div class="rs"><span id="rsv" aria-live="polite"></span><button class="sec" id="rsb" type="button">Posa’l a zero</button></div></fieldset>
 <div class="acts"><button class="go" id="oclose" type="button" data-focus>Fet</button></div>
+</div></div>
+
+<div class="dlg" id="net" role="dialog" aria-modal="true" aria-labelledby="net-t"><div class="card">
+<h2 id="net-t">Jugar en línia</h2>
+<div id="nnew">
+<p class="lead">Cadascú juga des del seu mòbil. Crea una sala i envia l’enllaç a qui vulguis.</p>
+<div class="acts one"><button class="go" id="nmake" type="button" data-focus>Crea una sala</button></div>
+<fieldset class="fs cf"><legend>Tens un codi?</legend><div class="rs"><input class="ci" id="ncode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345" aria-label="Codi de la sala"><button class="sec" id="njoin" type="button">Entra</button></div></fieldset>
+<p class="note" id="nerr" role="status"></p>
+</div>
+<div id="nroom">
+<p class="code" id="ncur"></p>
+<p class="lead nst" id="nst" aria-live="polite"></p>
+<div class="acts one"><button class="go" id="nshare" type="button">Envia l’enllaç</button></div>
+<p class="note nn">Podeu tancar l’app i continuar més tard: la partida es guarda als dos mòbils.</p>
+</div>
+<div class="acts two2"><button class="sec" id="nleave" type="button">Surt de la sala</button><button class="sec" id="nclose" type="button">Tanca</button></div>
 </div></div>
 
 <div class="dlg" id="win" role="dialog" aria-modal="true" aria-labelledby="wt"><div class="card win">
@@ -346,7 +370,7 @@ const ROS=new Set([4,8,14]),P=[1/16,4/16,6/16,4/16,1/16];
 // Posicions del camí: 0 = per entrar, 1-4 carril propi, 5-12 carril central, 13-14 carril propi, 15 = a la meta.
 // «Seient»: 0 = qui seu a baix, 1 = qui seu a dalt. Normalment el seient 0 porta les blanques; amb dues persones i colors alterns,
 // a cada partida es canvien els colors (swap) i cadascú conserva el seu costat, el seu carril i el seu marcador. seat() serveix en tots dos sentits.
-const seat=p=>mode==='pvp'&&swap?1-p:p;
+const seat=p=>mode!=='ai'&&swap?1-p:p;
 const cellOf=(p,pos)=>{const side=seat(p)===0?2:0;
   if(pos>=1&&pos<=4)return[4-pos,side];
   if(pos>=5&&pos<=12)return[pos-5,1];
@@ -354,7 +378,7 @@ const cellOf=(p,pos)=>{const side=seat(p)===0?2:0;
   if(pos===0)return[4,side];return[5,side]};
 let S,mode='ai',lvl=1,num=7,alt=false,swap=false,score=[0,0],bg='lapis',busy=false,sel=null,hov=null,ep=0,seq=0,vert=true;
 try{const st=JSON.parse(localStorage.getItem('ur-cfg')||'{}');
-  if(st.mode==='ai'||st.mode==='pvp')mode=st.mode;if(st.lvl!=null)lvl=Math.max(0,Math.min(2,+st.lvl||0));if(st.num>=1&&st.num<=7)num=Math.round(st.num);
+  if(['ai','pvp','net'].includes(st.mode))mode=st.mode;if(st.lvl!=null)lvl=Math.max(0,Math.min(2,+st.lvl||0));if(st.num>=1&&st.num<=7)num=Math.round(st.num);
   if(Array.isArray(st.score))score=[+st.score[0]||0,+st.score[1]||0];if(['lapis','sorra','noguera'].includes(st.bg))bg=st.bg;alt=!!st.alt;swap=!!st.swap}catch(e){}
 const save=()=>{try{localStorage.setItem('ur-cfg',JSON.stringify({mode,lvl,num,score,bg,alt,swap}))}catch(e){}};
 
@@ -400,15 +424,17 @@ function best1(st,p,ms){let bm=ms[0],bv=-1e9;for(const m of ms){const v=ev(apply
 
 // ---- Textos
 const isAI=p=>mode==='ai'&&p===1;
-const who=p=>mode==='ai'?p:2;                       // 0 = tu, 1 = la IA, 2 = blanques o negres
+const far=p=>mode==='net'?seat(p)===1:isAI(p);        // juga la IA o el rival en línia: aquí no es pot tocar res
+const who=p=>mode==='pvp'?2:seat(p);                // 0 = tu, 1 = la IA o el rival en línia, 2 = blanques o negres
+const riv=()=>mode==='net'?'El rival':'La IA';
 const side=p=>p===0?'blanques':'negres';
 const T={
-  start:()=>mode==='ai'?'Comences tu: tira els daus.':'Comencen les blanques: tireu els daus.',
-  turn:p=>mode==='ai'?'Et toca: tira els daus.':`Torn de les ${side(p)}: tireu els daus.`,
-  zero:p=>['Has tret un 0 i perds el torn.','La IA ha tret un 0 i perd el torn.',`Les ${side(p)} han tret un 0 i perden el torn.`][who(p)],
-  stuck:p=>['No pots moure cap fitxa i perds el torn.','La IA no pot moure cap fitxa.',`Les ${side(p)} no poden moure cap fitxa.`][who(p)],
-  cap:p=>['Captures una fitxa!','La IA et captura una fitxa!',`Les ${side(p)} capturen una fitxa!`][who(p)],
-  home:p=>['Portes una fitxa a la meta.','La IA porta una fitxa a la meta.',`Les ${side(p)} porten una fitxa a la meta.`][who(p)]};
+  start:()=>mode!=='pvp'?far(S.turn)?'Comença el rival.':'Comences tu: tira els daus.':'Comencen les blanques: tireu els daus.',
+  turn:p=>mode==='net'&&far(p)?farMsg():mode!=='pvp'?'Et toca: tira els daus.':`Torn de les ${side(p)}: tireu els daus.`,
+  zero:p=>['Has tret un 0 i perds el torn.',`${riv()} ha tret un 0 i perd el torn.`,`Les ${side(p)} han tret un 0 i perden el torn.`][who(p)],
+  stuck:p=>['No pots moure cap fitxa i perds el torn.',`${riv()} no pot moure cap fitxa.`,`Les ${side(p)} no poden moure cap fitxa.`][who(p)],
+  cap:p=>['Captures una fitxa!',`${riv()} et captura una fitxa!`,`Les ${side(p)} capturen una fitxa!`][who(p)],
+  home:p=>['Portes una fitxa a la meta.',`${riv()} porta una fitxa a la meta.`,`Les ${side(p)} porten una fitxa a la meta.`][who(p)]};
 const two=()=>mode==='pvp';
 // Amb dues persones, les negres tenen els seus daus, tirada i botó (ids acabats en 1); contra la IA tot va als de baix
 const E=(k,p)=>$(k+(two()&&seat(p)===1?'1':''));
@@ -416,8 +442,8 @@ const msg=t=>{$('msg').textContent=t;$('msg1').textContent=t};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const anim=ms=>RM.matches?Promise.resolve():pause(ms);
 // Noms, marcador i fitxa de cada costat: tot va per seient
-function names(){for(const k of[0,1]){const p=seat(k);$('n'+k).textContent=mode==='ai'?(k?'IA':'Tu'):p?'Negres':'Blanques';$('s'+k).textContent=$('ps'+k).textContent=score[k];
-  $('cd'+k).className='d p'+p;$('ps'+k).setAttribute('aria-label',`Partides guanyades per les ${side(p)}`)}}
+function names(){for(const k of[0,1]){const p=seat(k);$('n'+k).textContent=mode!=='pvp'?(k?mode==='net'?'Rival':'IA':'Tu'):p?'Negres':'Blanques';$('s'+k).textContent=$('ps'+k).textContent=score[k];
+  $('cd'+k).className='d p'+p;$('who'+k).querySelector('.d').className='d p'+p;$('ps'+k).setAttribute('aria-label',`Partides guanyades per les ${side(p)}`)}}
 
 // ---- El tauler es construeix un sol cop; després només es mouen les fitxes
 const board=$('board'),V=[[],[]],ALL=[[],[]];let tgt;   // ALL: les 7 fitxes de cada color; V: les que juguen a la partida en curs
@@ -436,18 +462,18 @@ function place(o){const[r,c]=cellOf(o.p,o.pos),e=o.el;e.style.setProperty('--r',
 function restack(){for(const p of[0,1]){for(const pos of[0,15])V[p].filter(o=>o.pos===pos).sort((a,b)=>a.seq-b.seq).forEach((o,k)=>{o.k=k;o.el.style.setProperty('--k',k);o.el.style.zIndex=10+k});
   for(const o of V[p])if(o.pos>0&&o.pos<15){o.k=0;o.el.style.setProperty('--k',0);o.el.style.zIndex=20}}}
 const where=pos=>pos===0?'per entrar':pos===15?'a la meta':'a la casella '+pos;
-function ui(){const human=!isAI(S.turn)&&!S.over&&!busy&&S.shown,mv=new Map(human?S.moves.map(m=>[m.from,m]):[]);
+function ui(){const human=!far(S.turn)&&!S.over&&!busy&&S.shown,mv=new Map(human?S.moves.map(m=>[m.from,m]):[]);
   for(const p of[0,1]){const n0=V[p].filter(o=>o.pos===0).length;
     for(const o of V[p]){const m=p===S.turn&&(o.pos!==0||o.k===n0-1)?mv.get(o.pos):null,e=o.el;
       e.classList.toggle('can',!!m);e.classList.toggle('sel',!!m&&!!sel&&sel.from===o.pos);e.tabIndex=m?0:-1;
       e.setAttribute('aria-label',`Fitxa ${p?'negra':'blanca'} ${where(o.pos)}`+(m?`. Es pot moure ${where(m.to)}${m.cap>=0?' i captura':''}.`:''))}
     $('ct'+seat(p)+'0').textContent=n0;$('ct'+seat(p)+'1').textContent=V[p].filter(o=>o.pos===15).length}
   target();
-  $('who0').classList.toggle('on',S.turn===0&&!S.over);$('who1').classList.toggle('on',S.turn===1&&!S.over);
+  for(const k of[0,1])$('who'+k).classList.toggle('on',S.turn===seat(k)&&!S.over);
   const tw=two(),off=busy||S.roll!==null||S.over;
   for(const k of[0,1]){const p=seat(k),b=$(k?'roll1':'roll');$('side'+k).classList.toggle('on',S.turn===p&&!S.over);
-    b.disabled=off||isAI(S.turn)||tw&&S.turn!==p||!tw&&k===1;
-    b.textContent=S.over?'Partida acabada':isAI(S.turn)?'Torn de la IA':tw&&p!==S.turn?`Torn de les ${side(S.turn)}`:S.roll===null||!S.shown?'Tira els daus':S.moves.length?'Mou una fitxa':'Sense moviment'}}
+    b.disabled=waiting()?false:off||far(S.turn)||tw&&S.turn!==p||!tw&&k===1;
+    b.textContent=waiting()?net.me?'Busca la sala':'Convida un amic':S.over?'Partida acabada':far(S.turn)?mode==='net'?'Torn del rival':'Torn de la IA':tw&&p!==S.turn?`Torn de les ${side(S.turn)}`:S.roll===null||!S.shown?'Tira els daus':S.moves.length?'Mou una fitxa':'Sense moviment'}}
 function target(){const m=busy||S.over?null:sel||hov;for(const p of[0,1])$('sp'+seat(p)+'1').classList.toggle('goal',!!m&&m.to===15&&p===S.turn);
   if(!m){tgt.hidden=true;return}const[r,c]=cellOf(S.turn,m.to);
   tgt.className='at tgt p'+S.turn+' k'+seat(S.turn)+(m.to===15?' st en':'')+(m.cap>=0?' cap':'')+(sel?'':' pre');
@@ -467,17 +493,18 @@ function reveal(){const tr=E('dice',S.turn);tr.querySelectorAll('.dw').forEach(d
 function bloom(pos,p){const[r,c]=cellOf(p,pos),el=$('c'+r+c);if(!el||RM.matches)return;el.classList.remove('bloom');void el.offsetWidth;el.classList.add('bloom')}
 
 // ---- Partida. «ep» canvia a cada partida nova: tot el que esperava de l'anterior s'atura.
-async function doRoll(){if(busy||S.roll!==null||S.over)return;const e=ep,p=S.turn;busy=true;
-  const d=[0,0,0,0].map(()=>Math.random()<.5?1:0);S.dice=d;S.roll=d[0]+d[1]+d[2]+d[3];S.shown=false;sel=hov=null;
+async function doRoll(given){if(busy||S.roll!==null||S.over)return;const e=ep,p=S.turn;busy=true;
+  const d=given||[0,0,0,0].map(()=>Math.random()<.5?1:0);if(mode==='net'&&!given)record(parseInt(d.join(''),2).toString(16));S.dice=d;S.roll=d[0]+d[1]+d[2]+d[3];S.shown=false;sel=hov=null;
   E('sum',p).textContent='';dice(d,true,p);ui();
   await anim(600);if(e!==ep)return;
   S.shown=true;reveal();S.moves=legal(S,p,S.roll);
   if(!S.moves.length){msg(S.roll===0?T.zero(p):T.stuck(p));ui();await pause(1400);if(e!==ep)return;busy=false;next(false,false);return}
   if(isAI(p)){msg('La IA pensa…');ui();await pause(650);if(e!==ep)return;busy=false;move(choose(S,p,S.moves));return}
   busy=false;
+  if(far(p)){msg('El rival tria quina fitxa mou…');ui();return}
   if(S.moves.length===1){sel=S.moves[0];msg('Només pots moure una fitxa. Toca-la, o toca el lloc marcat.')}else msg('Tria quina fitxa vols moure.');
   ui()}
-async function move(m){if(busy||S.over)return;const e=ep,p=S.turn;busy=true;sel=hov=null;
+async function move(m,given){if(busy||S.over)return;if(mode==='net'&&!given)record(String.fromCharCode(65+m.from));const e=ep,p=S.turn;busy=true;sel=hov=null;
   const o=m.from===0?V[p].filter(q=>q.pos===0).sort((a,b)=>b.seq-a.seq)[0]:V[p].find(q=>q.pos===m.from),el=o.el;
   S.moves=[];ui();
   el.classList.add('mv');el.style.zIndex=60;el.style.setProperty('--k',0);
@@ -491,7 +518,7 @@ async function move(m){if(busy||S.over)return;const e=ep,p=S.turn;busy=true;sel=
   S.pos=apply(S,p,m).pos;restack();
   let t='';if(m.cap>=0)t=T.cap(p)+' ';if(m.to===15)t+=T.home(p)+' ';
   if(S.pos[p].every(x=>x===15)){S.over=true;S.roll=null;S.shown=false;score[seat(p)]++;save();names();busy=false;ui();
-    $('wt').textContent=mode==='ai'?(p===0?'Has guanyat!':'Guanya la IA'):`Guanyen les ${side(p)}!`;
+    $('wt').textContent=mode!=='pvp'?(!far(p)?'Has guanyat!':mode==='net'?'Guanya el rival':'Guanya la IA'):`Guanyen les ${side(p)}!`;
     $('wp').textContent=`Marcador: ${$('n1').textContent} ${score[1]} – ${score[0]} ${$('n0').textContent}`;
     await pause(RM.matches?0:350);if(e!==ep)return;openDlg('win');return}
   const extra=ROS.has(m.to);if(extra){t+='Roseta: tirada extra.';bloom(m.to,p)}
@@ -503,15 +530,128 @@ async function next(extra,said){const e=ep;S.roll=null;S.shown=false;S.moves=[];
   ui();if(extra)return;
   if(said){await pause(1100);if(e!==ep||S.turn!==t||S.roll!==null||S.over)return}
   msg(T.turn(t))}
-function pick(pos){if(busy||S.roll===null||!S.shown||S.over||isAI(S.turn))return;const m=S.moves.find(x=>x.from===pos);if(!m)return;
+function pick(pos){if(busy||S.roll===null||!S.shown||S.over||far(S.turn))return;const m=S.moves.find(x=>x.from===pos);if(!m)return;
   if(sel&&sel.from===pos){move(m);return}sel=m;hov=null;ui();msg('Toca el lloc marcat, o la fitxa un altre cop, per moure-la.')}
 // Amb colors alterns, si la partida anterior s'ha acabat, la nova comença amb els colors canviats
-function newGame(keep){const sw=keep!==true&&two()&&alt&&!!S&&S.over;if(sw){swap=!swap;save()}ep++;S=fresh();sel=hov=null;busy=false;seq=num;closeDlg('win');
+function newGame(keep){if(mode==='net'){netNew();return}
+  const sw=keep!==true&&two()&&alt&&!!S&&S.over;if(sw){swap=!swap;save()}S=fresh();paint();msg((sw?'Canvi de colors. ':'')+T.start())}
+// Deixa a la vista l'estat S tal com és, sense animar res
+function paint(){ep++;sel=hov=null;busy=false;seq=num;closeDlg('win');
   for(const p of[0,1]){V[p]=ALL[p].slice(0,num);ALL[p].forEach((o,i)=>{o.el.style.display=i<num?'':'none'})}
-  V.forEach(a=>a.forEach((o,i)=>{o.pos=0;o.seq=num-i;o.el.classList.remove('mv','hit');place(o)}));restack();
+  V.forEach((a,p)=>a.forEach((o,i)=>{o.pos=S.pos[p][i];o.seq=num-i;o.el.classList.remove('mv','hit');place(o)}));restack();
   board.querySelectorAll('.bloom').forEach(c=>c.classList.remove('bloom'));
   names();for(const k of['','1']){const tr=$('dice'+k),s=$('sum'+k);dice([0,0,0,0],false,k?1:0);tr.setAttribute('aria-label','Daus: encara no s’han tirat');s.textContent='–';s.classList.remove('old','pop')}
-  ui();msg((sw?'Canvi de colors. ':'')+T.start())}
+  if(S.roll!==null){dice(S.dice,true,S.turn);reveal()}
+  ui()}
+
+// ---- En línia. Cada sala té un codi i cada mòbil hi publica la partida sencera: «g» número de partida, «n» fitxes, «s» marcador
+// a l'inici i «a» la llista d'accions, un caràcter per acció (0-f: els 4 daus; A-O: la casella d'on surt la fitxa moguda).
+// Amb això n'hi ha prou per refer-la, i qui torna després d'una desconnexió es posa al dia amb un sol missatge.
+// Només pot actuar qui té el torn; si hi ha dues versions, mana la més avançada.
+// Els missatges passen per dos servidors MQTT públics i gratuïts alhora: si un falla, queda l'altre. No porten cap dada personal.
+const HUBS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],ABC='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const LINK='https://sergimg18-ship-it.github.io/joc-ur/#sala=';
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>ABC[x%ABC.length]).join('');
+const pretty=c=>c.slice(0,4)+'-'+c.slice(4);
+let net=null,socks=[],done=0,seen=0,met=false,gone=false,full=false,idle=0,stat='';
+const waiting=()=>mode==='net'&&!met;
+const online=()=>socks.some(x=>x.up()),here=()=>Date.now()-seen<20000;
+const int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+// Tot el que arriba de fora es comprova abans de fer-ne res
+const good=o=>!!o&&typeof o==='object'&&typeof o.id==='string'&&/^\w{1,24}$/.test(o.id)&&typeof o.gid==='string'&&int(o.g,-1,1e6)&&int(o.n,1,7)&&Array.isArray(o.s)&&o.s.length===2&&o.s.every(x=>int(x,0,1e6))&&typeof o.a==='string'&&o.a.length<6000;
+try{const o=JSON.parse(localStorage.getItem('ur-net')||'null');if(good(o)&&/^[2-9A-Z]{8}$/.test(o.code)&&int(o.me,0,1)&&sim(o.n,Math.max(0,o.g),o.a))net=o}catch(e){}
+const keep=()=>{try{net?localStorage.setItem('ur-net',JSON.stringify(net)):localStorage.removeItem('ur-net')}catch(e){}};
+// Refà una partida a partir de la llista d'accions; torna null si alguna no és legal
+function sim(n,g,a){const st={pos:[Array(n).fill(0),Array(n).fill(0)],turn:g%2,roll:null,dice:[],moves:[],over:false,shown:false};
+  for(const ch of a){if(st.over)return null;
+    if(st.roll===null){if(!/[0-9a-f]/.test(ch))return null;st.dice=[...parseInt(ch,16).toString(2).padStart(4,'0')].map(Number);const r=st.dice.reduce((x,y)=>x+y),ms=legal(st,st.turn,r);
+      if(ms.length){st.roll=r;st.moves=ms}else st.turn=1-st.turn}
+    else{const f=ch.charCodeAt(0)-65,m=st.moves.find(x=>x.from===f);if(!m)return null;st.pos=apply(st,st.turn,m).pos;st.roll=null;st.moves=[];
+      if(st.pos[st.turn].every(x=>x===15))st.over=true;else if(!ROS.has(m.to))st.turn=1-st.turn}}
+  st.shown=st.roll!==null;return st}
+// Client MQTT 3.1.1 mínim sobre WebSocket: connectar, subscriure's a la sala, publicar i mantenir viva la connexió
+function hub(url,topic,onmsg,onready){let ws,ok=false,dead=false,wait=1000,timer=0,last=0,buf=new Uint8Array(0);
+  const str=t=>{const b=new TextEncoder().encode(t);return[b.length>>8,b.length&255,...b]};
+  const send=(h,b)=>{let n=b.length;const l=[];do{let x=n&127;n>>=7;if(n)x|=128;l.push(x)}while(n);try{ws.send(new Uint8Array([h,...l,...b]))}catch(e){}};
+  function open(){clearTimeout(timer);ok=false;buf=new Uint8Array(0);last=Date.now();let w;try{w=ws=new WebSocket(url,'mqtt')}catch(e){return}
+    w.binaryType='arraybuffer';
+    w.onopen=()=>{if(w===ws)send(0x10,[...str('MQTT'),4,2,0,60,...str('ur-'+rnd(14))])};
+    w.onmessage=e=>{if(w!==ws)return;last=Date.now();const d=new Uint8Array(e.data),t=new Uint8Array(buf.length+d.length);t.set(buf);t.set(d,buf.length);buf=t;
+      for(;;){let n=0,i=1,sh=0,c=128;while(c&128){if(i>=buf.length||i>4)return;c=buf[i++];n+=(c&127)<<sh;sh+=7}
+        if(buf.length<i+n)return;const h=buf[0],b=buf.slice(i,i+n);buf=buf.slice(i+n);
+        if(h>>4===2){if(b[1]===0)send(0x82,[0,1,...str(topic+'/+'),0]);else w.close()}
+        else if(h>>4===9){ok=true;wait=1000;onready()}
+        else if(h>>4===3){const k=(b[0]<<8)+b[1],dec=new TextDecoder(),q=h>>1&3;let o=null;try{o=JSON.parse(dec.decode(b.slice(2+k+(q?2:0))))}catch(x){}
+          if(o)onmsg(dec.decode(b.slice(2,2+k)).slice(topic.length+1),!!(h&1),o)}}};
+    w.onclose=()=>{if(w!==ws||dead)return;ok=false;timer=setTimeout(open,wait);wait=Math.min(wait*2,15000)}}
+  const beat=setInterval(()=>{if(ok)send(0xC0,[]);if(Date.now()-last>60000&&!document.hidden)api.again()},25000);
+  const api={up:()=>ok,again(){const o=ws;ws=null;try{o&&o.close()}catch(e){}open()},
+    pub(t,o){if(ok)send(0x31,[...str(topic+'/'+t),...new TextEncoder().encode(JSON.stringify(o))])},
+    end(){dead=true;ok=false;clearInterval(beat);clearTimeout(timer);try{ws.close()}catch(e){}}};
+  open();return api}
+function push(extra){if(!net)return;keep();if(net.me&&!met&&!extra)return;const{id,gid,g,n,s,a}=net;for(const x of socks)x.pub(String(net.me),{id,gid,g,n,s,a,...extra})}
+function record(ch){net.a+=ch;done=net.a.length;push()}
+const newer=(x,y)=>x.g!==y.g?x.g>y.g:x.a.length!==y.a.length?x.a.length>y.a.length:x.n>y.n;
+function hear(from,old,o){if(mode!=='net'||!net||from!==String(1-net.me)||!good(o))return;
+  if(o.x){if(!net.gid&&net.me&&!met){gone=true;tick();return}
+    if(o.id!==net.gid)return;met=false;seen=0;
+    if(net.me)gone=true;else{net.gid='';net.g+=2-net.g%2;net.s=[0,0];net.a='';load();push()}
+    tick();msg('El rival ha sortit de la sala.');return}
+  if(net.me&&o.gid&&o.gid!==net.id){if(!met||net.gid===o.id){full=true;met=false;tick()}return}
+  if(net.gid&&net.gid!==o.id)return;
+  const first=!met,cold=!old&&!o.off&&!here();net.gid=o.id;met=true;gone=full=false;if(!old)seen=o.off?0:Date.now();
+  if(newer(o,net)&&sim(o.n,Math.max(0,o.g),o.a)){const same=o.g===net.g&&o.n===net.n&&o.a.startsWith(net.a)&&o.a.length-done<=6,cut=!same&&o.g>net.g&&started();
+    net.g=o.g;net.n=o.n;net.s=o.s;net.a=o.a;keep();
+    if(!same){load();if(cut)msg('El rival ha començat una partida nova. '+T.start())}}
+  else if(newer(net,o))push();
+  if(first||cold)push();
+  if(first){ui();if(!busy&&S.roll===null&&!S.over)msg('Ja hi sou tots dos. '+(net.a?T.turn(S.turn):T.start()));closeDlg('net')}
+  tick()}
+// Posa al tauler la partida guardada, de cop
+function load(){num=net.n;S=sim(net.n,Math.max(0,net.g),net.a);done=net.a.length;
+  for(const p of[0,1])score[seat(p)]=net.s[p]+(S.over&&S.pos[p].every(x=>x===15)?1:0);
+  paint();
+  if(S.over)msg('Partida acabada. Toca «Nova partida», a dalt, per tornar a jugar.');
+  else if(waiting()||S.roll===null)msg(waiting()?farMsg():net.a?T.turn(S.turn):T.start());
+  else if(far(S.turn))msg('El rival tria quina fitxa mou…');
+  else{if(S.moves.length===1)sel=S.moves[0];msg('Tria quina fitxa vols moure.');ui()}}
+function netNew(){if(net.me&&!met){openNet();return}
+  net.g+=S.over||started()?1:2;net.n=num;net.s=[score[seat(0)],score[seat(1)]];net.a='';load();push()}
+const farMsg=()=>full?'Aquesta sala ja és plena.':gone?'Aquesta sala s’ha tancat.':!online()?'Sense connexió amb el servidor. Es torna a provar sol.':!met?net.me?'S’està buscant la sala. Si triga, comprova el codi.':'S’espera que algú entri a la sala.':here()?'Torn del rival.':'El rival no està connectat. Quan torni, continuareu.';
+function tick(){if(mode!=='net'||!net)return;const t=[online(),met,here(),gone,full].join();$('who1').classList.toggle('away',!met||!here());
+  if(t===stat)return;stat=t;netUI();if(S&&!busy&&!S.over&&(waiting()||far(S.turn)&&S.roll===null)){msg(farMsg());ui()}}
+function netUI(){const m=!!net&&mode==='net';$('nnew').hidden=m;$('nroom').hidden=$('nleave').hidden=!m;if(!m)return;
+  $('ncur').textContent=pretty(net.code);$('nst').textContent=met&&here()&&online()?'El rival està connectat.':met&&here()?'Sense connexió amb el servidor. Es torna a provar sol.':farMsg();$('nshare').hidden=!!net.me}
+function connect(){hush();stat='';seen=0;met=!!net.gid&&net.g>=0;gone=full=false;const t='joc-ur/v1/'+net.code;socks=HUBS.map(u=>hub(u,t,hear,()=>{push();tick()}))}
+function hush(){socks.forEach(x=>x.end());socks=[]}
+function enter(){mode='net';swap=!!net.me;save();keep();connect();applyMode();load();tick()}
+function makeRoom(){net={code:rnd(8),me:0,id:rnd(12),gid:'',g:0,n:num,s:[0,0],a:''};enter();netUI()}
+function joinRoom(t){const u=String(t).toUpperCase(),c=(u.match(/SALA=([^&]*)/)||[0,u])[1].replace(/[^0-9A-Z]/g,'');if(c.length!==8||[...c].some(x=>!ABC.includes(x)))return false;
+  if(!net||net.code!==c){if(net&&mode==='net')push({x:1});net={code:c,me:1,id:rnd(12),gid:'',g:-1,n:num,s:[0,0],a:''}}
+  enter();return true}
+function openNet(){if(net&&mode!=='net')enter();$('nerr').textContent='';$('ncode').value='';$('nshare').textContent='Envia l’enllaç';netUI();openDlg('net')}
+// Canviar de rival a les opcions només desa la sala; sortir-ne l'esborra i avisa l'altre
+function offline(m){if(mode==='net'&&net)push({off:1});hush();$('who1').classList.remove('away');mode=m;score=[0,0];swap=false;save()}
+$('nmake').addEventListener('click',makeRoom);
+$('njoin').addEventListener('click',()=>{if(joinRoom($('ncode').value)){netUI()}else $('nerr').textContent='El codi té 8 lletres i números. Revisa’l, o obre l’enllaç que t’han enviat.'});
+$('ncode').addEventListener('keydown',e=>{if(e.key==='Enter')$('njoin').click()});
+$('nclose').addEventListener('click',()=>closeDlg('net'));
+let sure=0;
+$('nleave').addEventListener('click',()=>{const b=$('nleave');if(!sure){b.textContent='Segur? Toca un altre cop';sure=setTimeout(()=>{sure=0;b.textContent='Surt de la sala'},4000);return}
+  clearTimeout(sure);sure=0;b.textContent='Surt de la sala';push({x:1});const old=socks;socks=[];setTimeout(()=>old.forEach(x=>x.end()),600);net=null;keep();offline('ai');closeDlg('net');applyMode();newGame(true)});
+$('nshare').addEventListener('click',async()=>{const url=LINK+net.code,b=$('nshare');
+  try{if(navigator.share){await navigator.share({title:'Joc Reial d’Ur',text:`Juguem al Joc Reial d’Ur? Obre l’enllaç o entra amb el codi ${pretty(net.code)}:`,url});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);b.textContent='Enllaç copiat'}catch(e){b.textContent='Passa-li el codi de dalt'}});
+setInterval(()=>{if(mode!=='net'||!net||!S)return;if(busy){idle=Date.now();return}
+  if(S.over||done>=net.a.length||Date.now()-idle<500)return;const ch=net.a[done++];
+  if(S.roll===null)doRoll([...parseInt(ch,16).toString(2).padStart(4,'0')].map(Number));
+  else{const m=S.moves.find(x=>x.from===ch.charCodeAt(0)-65);if(m)move(m,true);else load()}},200);
+setInterval(tick,1000);setInterval(()=>{if(mode==='net'&&!document.hidden)push()},8000);
+// En tornar a l'app, les connexions d'abans poden ser mortes: se'n fan de noves
+document.addEventListener('visibilitychange',()=>{if(mode!=='net')return;if(document.hidden)push({off:1});else{socks.forEach(x=>x.again());tick()}});
+addEventListener('online',()=>{if(mode==='net')socks.forEach(x=>x.again())});
+function fromHash(){const h=location.hash;if(!/sala=/i.test(h))return false;history.replaceState(null,'',location.pathname+location.search);return joinRoom(h)}
+addEventListener('hashchange',fromHash);
 
 // ---- Tocs i ratolí
 board.addEventListener('click',e=>{if(e.target.closest('.tgt')){if(sel)move(sel);return}
@@ -519,7 +659,8 @@ board.addEventListener('click',e=>{if(e.target.closest('.tgt')){if(sel)move(sel)
 const hover=e=>{if(e.pointerType!=='mouse'||sel||busy)return;const b=e.type==='pointerover'&&e.target.closest('.pc.can');
   const m=b?S.moves.find(x=>x.from===V[S.turn][+b.dataset.i].pos)||null:null;if(m!==hov){hov=m;target()}};
 board.addEventListener('pointerover',hover);board.addEventListener('pointerout',hover);
-$('roll').addEventListener('click',doRoll);$('roll1').addEventListener('click',doRoll);
+const onRoll=()=>{if(waiting())openNet();else if(!far(S.turn)&&(mode!=='net'||done>=net.a.length))doRoll()};
+$('roll').addEventListener('click',onRoll);$('roll1').addEventListener('click',onRoll);
 
 // ---- Finestres: regles, opcions i final de partida
 let back=null;
@@ -527,7 +668,7 @@ function openDlg(id){const d=$(id);if(d.classList.contains('on'))return;back=doc
   const f=d.querySelector('[data-focus]');if(f)f.focus({preventScroll:true})}
 function closeDlg(id){const d=$(id);if(!d.classList.contains('on'))return;d.classList.remove('on');$('wrap').inert=false;
   if(back&&back.isConnected)back.focus({preventScroll:true});back=null}
-for(const id of['rules','opts']){const d=$(id),x=()=>id==='opts'?closeOpts():closeDlg(id);d.addEventListener('keydown',e=>{if(e.key==='Escape')x()});d.addEventListener('click',e=>{if(e.target===d)x()})}
+for(const id of['rules','opts','net']){const d=$(id),x=()=>id==='opts'?closeOpts():closeDlg(id);d.addEventListener('keydown',e=>{if(e.key==='Escape')x()});d.addEventListener('click',e=>{if(e.target===d)x()})}
 // Esquema del camí, dibuixat amb la mateixa orientació que el tauler que es veu
 function diagram(v){const C=26,U=29,M=12,cx=(r,c)=>M+(v?c:r)*U+C/2,cy=(r,c)=>M+(v?r:c)*U+C/2,W=2*M+(v?3:8)*U-3,H=2*M+(v?8:3)*U-3;
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Esquema del tauler: el teu camí entra pel teu carril, recorre el carril central i torna al teu carril fins a la meta">`;
@@ -545,7 +686,7 @@ function setBg(v){bg=v;document.documentElement.dataset.bg=v;const m=document.qu
 const started=()=>!S.over&&(S.roll!==null||S.pos.some(a=>a.some(x=>x>0)));
 function numNote(){$('numn').textContent=num!==S.pos[0].length&&started()?'En tancar les opcions començarà una partida nova; el marcador es conserva.':num===7?'7 és el nombre del joc original.':'Amb menys fitxes, la partida és més curta. L’original es juga amb 7.'}
 function closeOpts(){closeDlg('opts');if(num!==S.pos[0].length)newGame()}
-function syncOpts(){$('m-'+mode).checked=true;$('l-'+lvl).checked=true;$('f-'+num).checked=true;numNote();$('b-'+bg).checked=true;$('lvlfs').hidden=mode!=='ai';for(const k of['altfs','altn','swp','swn'])$(k).hidden=mode!=='pvp';$('swv').textContent=`A baix, les ${side(seat(0))}`;$('a-'+(+alt)).checked=true;
+function syncOpts(){$('m-'+mode).checked=true;$('l-'+lvl).checked=true;$('f-'+num).checked=true;numNote();$('b-'+bg).checked=true;$('lvlfs').hidden=mode!=='ai';$('scfs').hidden=mode==='net';$('netrow').hidden=mode!=='net';$('moden').hidden=mode==='net';$('netv').textContent=mode==='net'?'Sala '+pretty(net.code):'';for(const k of['altfs','altn','swp','swn'])$(k).hidden=mode!=='pvp';$('swv').textContent=`A baix, les ${side(seat(0))}`;$('a-'+(+alt)).checked=true;
   $('rsv').textContent=`${$('n1').textContent} ${score[1]} – ${score[0]} ${$('n0').textContent}`;const z=!score[0]&&!score[1];$('rsb').disabled=z;$('rsb').textContent=z?'Ja és a zero':'Posa’l a zero'}
 // Canvi de colors a mà: partida nova amb els colors girats, sense tocar el marcador
 $('swb').addEventListener('click',()=>{swap=!swap;save();closeDlg('opts');newGame(true);msg('Canvi de colors. '+T.start())});
@@ -553,8 +694,10 @@ $('swb').addEventListener('click',()=>{swap=!swap;save();closeDlg('opts');newGam
 $('rsb').addEventListener('click',()=>{score=[0,0];save();names();syncOpts();$('oclose').focus({preventScroll:true})});
 $('optb').addEventListener('click',()=>{syncOpts();openDlg('opts')});
 $('oclose').addEventListener('click',closeOpts);
+$('netb').addEventListener('click',()=>{closeOpts();openNet()});
 $('opts').addEventListener('change',e=>{const t=e.target;
-  if(t.name==='mode'){mode=t.value;score=[0,0];swap=false;save();syncOpts();applyMode();newGame(true);numNote()}
+  if(t.name==='mode'&&t.value==='net'){syncOpts();closeOpts();openNet()}
+  else if(t.name==='mode'){offline(t.value);syncOpts();applyMode();newGame(true);numNote()}
   else if(t.name==='alt'){alt=t.value==='1';save()}
   else if(t.name==='lvl'){lvl=+t.value;save()}
   else if(t.name==='num'){num=+t.value;save();numNote()}
@@ -582,7 +725,8 @@ function fit(){const W=bw.clientWidth,H=bw.clientHeight;if(W<40||H<40)return;let
   // On van el títol i els botons de costat: arran del tauler, a l'alçada del bloc gran
   const ws=$('wrap').style,n=h?8:3;ws.setProperty('--s2',s+'px');ws.setProperty('--bh',(n*s+(n-1)*q.g)/2+q.f1+'px');ws.setProperty('--ry',bw.offsetTop+H/2-(h?0:2*(s+q.g))+'px')}
 function applyMode(){$('wrap').classList.toggle('two',two());$('side1').hidden=!two();fit()}
-build();setBg(bg);applyMode();new ResizeObserver(fit).observe(bw);newGame();
+build();setBg(bg);if(mode==='net'&&!net){mode='ai';swap=false}applyMode();new ResizeObserver(fit).observe(bw);
+if(!fromHash()){if(mode==='net')enter();else newGame()}
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
