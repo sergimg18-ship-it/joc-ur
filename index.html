@@ -274,7 +274,7 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 </style>
 <div class="dlg" id="rules" role="dialog" aria-modal="true" aria-labelledby="rules-t"><div class="card">
 <h2 id="rules-t">Com es juga</h2>
-<p class="lead">És una cursa. Guanya qui fa arribar primer les seves 7 fitxes a la meta.</p>
+<p class="lead">És una cursa. Guanya qui fa arribar primer <span id="rn">les seves 7 fitxes</span> a la meta.</p>
 <div class="how">
 <figure class="dia" id="dia"></figure>
 <ol class="rl">
@@ -298,6 +298,16 @@ box-shadow:inset 0 0 0 1px rgba(70,48,14,.5),inset 0 2px 0 rgba(255,255,255,.5),
 <input type="radio" name="mode" id="m-pvp" value="pvp"><label for="m-pvp">Dos jugadors</label>
 </div></fieldset>
 <p class="note">Canviar de rival comença una partida nova i posa el marcador a zero.</p>
+<fieldset class="fs"><legend>Fitxes per jugador</legend><div class="seg" id="nseg">
+<input type="radio" name="num" id="f-1" value="1"><label for="f-1">1</label>
+<input type="radio" name="num" id="f-2" value="2"><label for="f-2">2</label>
+<input type="radio" name="num" id="f-3" value="3"><label for="f-3">3</label>
+<input type="radio" name="num" id="f-4" value="4"><label for="f-4">4</label>
+<input type="radio" name="num" id="f-5" value="5"><label for="f-5">5</label>
+<input type="radio" name="num" id="f-6" value="6"><label for="f-6">6</label>
+<input type="radio" name="num" id="f-7" value="7"><label for="f-7">7</label>
+</div></fieldset>
+<p class="note" id="numn" aria-live="polite"></p>
 <fieldset class="fs" id="lvlfs"><legend>Nivell de la IA</legend><div class="seg">
 <input type="radio" name="lvl" id="l-0" value="0"><label for="l-0">Fàcil</label>
 <input type="radio" name="lvl" id="l-1" value="1"><label for="l-1">Normal</label>
@@ -342,11 +352,11 @@ const cellOf=(p,pos)=>{const side=seat(p)===0?2:0;
   if(pos>=5&&pos<=12)return[pos-5,1];
   if(pos===13||pos===14)return[20-pos,side];
   if(pos===0)return[4,side];return[5,side]};
-let S,mode='ai',lvl=1,alt=false,swap=false,score=[0,0],bg='lapis',busy=false,sel=null,hov=null,ep=0,seq=0,vert=true;
+let S,mode='ai',lvl=1,num=7,alt=false,swap=false,score=[0,0],bg='lapis',busy=false,sel=null,hov=null,ep=0,seq=0,vert=true;
 try{const st=JSON.parse(localStorage.getItem('ur-cfg')||'{}');
-  if(st.mode==='ai'||st.mode==='pvp')mode=st.mode;if(st.lvl!=null)lvl=Math.max(0,Math.min(2,+st.lvl||0));
+  if(st.mode==='ai'||st.mode==='pvp')mode=st.mode;if(st.lvl!=null)lvl=Math.max(0,Math.min(2,+st.lvl||0));if(st.num>=1&&st.num<=7)num=Math.round(st.num);
   if(Array.isArray(st.score))score=[+st.score[0]||0,+st.score[1]||0];if(['lapis','sorra','noguera'].includes(st.bg))bg=st.bg;alt=!!st.alt;swap=!!st.swap}catch(e){}
-const save=()=>{try{localStorage.setItem('ur-cfg',JSON.stringify({mode,lvl,score,bg,alt,swap}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('ur-cfg',JSON.stringify({mode,lvl,num,score,bg,alt,swap}))}catch(e){}};
 
 // ---- Motius de les caselles: com al tauler del museu, 5 rosetes, 5 d'ulls, 5 de punts encerclats i 5 variants de cinc punts
 const Q=[[26,26],[74,26],[50,50],[26,74],[74,74]];
@@ -367,7 +377,7 @@ const kind=(r,c)=>{const k=r+','+c;
 const motif=(r,c)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${kind(r,c)()}</svg>`;
 
 // ---- Regles i IA (sense canvis)
-function fresh(){return{pos:[Array(7).fill(0),Array(7).fill(0)],turn:0,roll:null,dice:[],moves:[],over:false,shown:false}}
+function fresh(){return{pos:[Array(num).fill(0),Array(num).fill(0)],turn:0,roll:null,dice:[],moves:[],over:false,shown:false}}
 function legal(st,p,r){if(!r)return[];const o=1-p,out=[],seen=new Set();
   st.pos[p].forEach((f,i)=>{if(f===15)return;const t=f+r;if(t>15||seen.has(f))return;
     if(t<15&&st.pos[p].includes(t))return;
@@ -410,16 +420,16 @@ function names(){for(const k of[0,1]){const p=seat(k);$('n'+k).textContent=mode=
   $('cd'+k).className='d p'+p;$('ps'+k).setAttribute('aria-label',`Partides guanyades per les ${side(p)}`)}}
 
 // ---- El tauler es construeix un sol cop; després només es mouen les fitxes
-const board=$('board'),V=[[],[]];let tgt;
+const board=$('board'),V=[[],[]],ALL=[[],[]];let tgt;   // ALL: les 7 fitxes de cada color; V: les que juguen a la partida en curs
 function build(){const blocks=[[1,5,1,4],[5,7,2,3],[7,9,1,4]];let h='';
   for(let L=0;L<5;L++)for(const[r1,r2,c1,c2]of blocks)h+=`<i class="b b${L}" style="--r1:${r1};--r2:${r2};--c1:${c1};--c2:${c2}"></i>`;
   for(let r=0;r<8;r++)for(let c=0;c<3;c++){if(c!==1&&(r===4||r===5))continue;const k=r*3+c;
     h+=`<div class="cell" id="c${r}${c}" style="--r1:${r+1};--c1:${c+1};--bx:${-(k*53%220)}px;--by:${-(k*97%220)}px;--tone:rgba(150,104,40,${(k*7%5*.024).toFixed(3)})">${motif(r,c)}</div>`}
-  for(const p of[1,0])for(const e of[0,1])h+=`<div class="spot s${p}${e?' end':''}" id="sp${p}${e}" style="--r1:${5+e};--c1:${p?1:3}"><span class="lbl"><span>${e?'Meta':'Inici'}</span><b id="ct${p}${e}">${e?0:7}</b></span></div>`;
+  for(const p of[1,0])for(const e of[0,1])h+=`<div class="spot s${p}${e?' end':''}" id="sp${p}${e}" style="--r1:${5+e};--c1:${p?1:3}"><span class="lbl"><span>${e?'Meta':'Inici'}</span><b id="ct${p}${e}">${e?0:num}</b></span></div>`;
   for(const p of[1,0])for(let i=0;i<7;i++)h+=`<button class="at pc p${p}" type="button" data-p="${p}" data-i="${i}"><span class="d"></span></button>`;
   h+='<button class="at tgt" type="button" id="tgt" hidden></button>';
   board.innerHTML=h;
-  board.querySelectorAll('.pc').forEach(el=>{const p=+el.dataset.p;V[p][+el.dataset.i]={el,p,pos:0,seq:0,k:0}});
+  board.querySelectorAll('.pc').forEach(el=>{const p=+el.dataset.p;ALL[p][+el.dataset.i]={el,p,pos:0,seq:0,k:0}});
   tgt=$('tgt');$('wros').innerHTML=rosette()}
 function place(o){const[r,c]=cellOf(o.p,o.pos),e=o.el;e.style.setProperty('--r',r);e.style.setProperty('--c',c);e.classList.toggle('st',o.pos===0||o.pos===15);e.classList.toggle('en',o.pos===15);
   const k=seat(o.p);e.classList.toggle('k0',k===0);e.classList.toggle('k1',k===1)}
@@ -496,8 +506,9 @@ async function next(extra,said){const e=ep;S.roll=null;S.shown=false;S.moves=[];
 function pick(pos){if(busy||S.roll===null||!S.shown||S.over||isAI(S.turn))return;const m=S.moves.find(x=>x.from===pos);if(!m)return;
   if(sel&&sel.from===pos){move(m);return}sel=m;hov=null;ui();msg('Toca el lloc marcat, o la fitxa un altre cop, per moure-la.')}
 // Amb colors alterns, si la partida anterior s'ha acabat, la nova comença amb els colors canviats
-function newGame(keep){const sw=keep!==true&&two()&&alt&&!!S&&S.over;if(sw){swap=!swap;save()}ep++;S=fresh();sel=hov=null;busy=false;seq=7;closeDlg('win');
-  V.forEach(a=>a.forEach((o,i)=>{o.pos=0;o.seq=7-i;o.el.classList.remove('mv','hit');place(o)}));restack();
+function newGame(keep){const sw=keep!==true&&two()&&alt&&!!S&&S.over;if(sw){swap=!swap;save()}ep++;S=fresh();sel=hov=null;busy=false;seq=num;closeDlg('win');
+  for(const p of[0,1]){V[p]=ALL[p].slice(0,num);ALL[p].forEach((o,i)=>{o.el.style.display=i<num?'':'none'})}
+  V.forEach(a=>a.forEach((o,i)=>{o.pos=0;o.seq=num-i;o.el.classList.remove('mv','hit');place(o)}));restack();
   board.querySelectorAll('.bloom').forEach(c=>c.classList.remove('bloom'));
   names();for(const k of['','1']){const tr=$('dice'+k),s=$('sum'+k);dice([0,0,0,0],false,k?1:0);tr.setAttribute('aria-label','Daus: encara no s’han tirat');s.textContent='–';s.classList.remove('old','pop')}
   ui();msg((sw?'Canvi de colors. ':'')+T.start())}
@@ -516,7 +527,7 @@ function openDlg(id){const d=$(id);if(d.classList.contains('on'))return;back=doc
   const f=d.querySelector('[data-focus]');if(f)f.focus({preventScroll:true})}
 function closeDlg(id){const d=$(id);if(!d.classList.contains('on'))return;d.classList.remove('on');$('wrap').inert=false;
   if(back&&back.isConnected)back.focus({preventScroll:true});back=null}
-for(const id of['rules','opts']){const d=$(id);d.addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg(id)});d.addEventListener('click',e=>{if(e.target===d)closeDlg(id)})}
+for(const id of['rules','opts']){const d=$(id),x=()=>id==='opts'?closeOpts():closeDlg(id);d.addEventListener('keydown',e=>{if(e.key==='Escape')x()});d.addEventListener('click',e=>{if(e.target===d)x()})}
 // Esquema del camí, dibuixat amb la mateixa orientació que el tauler que es veu
 function diagram(v){const C=26,U=29,M=12,cx=(r,c)=>M+(v?c:r)*U+C/2,cy=(r,c)=>M+(v?r:c)*U+C/2,W=2*M+(v?3:8)*U-3,H=2*M+(v?8:3)*U-3;
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Esquema del tauler: el teu camí entra pel teu carril, recorre el carril central i torna al teu carril fins a la meta">`;
@@ -527,25 +538,30 @@ function diagram(v){const C=26,U=29,M=12,cx=(r,c)=>M+(v?c:r)*U+C/2,cy=(r,c)=>M+(
     s+=`<polyline class="p${p}l" points="${pts.map(t=>t.join(',')).join(' ')}"/><circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="3.6" fill="${p?'#a8402b':'#16286b'}"/>`+
       `<path fill="${p?'#a8402b':'#16286b'}" d="M${tip[0]+dx*q} ${tip[1]+dy*q}L${tip[0]-dy*q-dx*2} ${tip[1]-dx*q-dy*2}L${tip[0]+dy*q-dx*2} ${tip[1]+dx*q-dy*2}Z"/>`}
   return s+'</svg>'}
-$('rulesb').addEventListener('click',()=>{const f=$('dia');f.className='dia'+(vert?' v':'');f.innerHTML=diagram(vert);openDlg('rules')});
+$('rulesb').addEventListener('click',()=>{$('rn').textContent=num===1?'la seva fitxa':`les seves ${num} fitxes`;const f=$('dia');f.className='dia'+(vert?' v':'');f.innerHTML=diagram(vert);openDlg('rules')});
 $('rclose').addEventListener('click',()=>closeDlg('rules'));
 function setBg(v){bg=v;document.documentElement.dataset.bg=v;const m=document.querySelector('meta[name=theme-color]');if(m)m.content={lapis:'#0f1c52',sorra:'#d6bd8d',noguera:'#2e1c10'}[v]}
-function syncOpts(){$('m-'+mode).checked=true;$('l-'+lvl).checked=true;$('b-'+bg).checked=true;$('lvlfs').hidden=mode!=='ai';for(const k of['altfs','altn','swp','swn'])$(k).hidden=mode!=='pvp';$('swv').textContent=`A baix, les ${side(seat(0))}`;$('a-'+(+alt)).checked=true;
+// El nombre de fitxes s'aplica en tancar les opcions: així, si es torna al valor d'abans, la partida en curs no es perd
+const started=()=>!S.over&&(S.roll!==null||S.pos.some(a=>a.some(x=>x>0)));
+function numNote(){$('numn').textContent=num!==S.pos[0].length&&started()?'En tancar les opcions començarà una partida nova; el marcador es conserva.':num===7?'7 és el nombre del joc original.':'Amb menys fitxes, la partida és més curta. L’original es juga amb 7.'}
+function closeOpts(){closeDlg('opts');if(num!==S.pos[0].length)newGame()}
+function syncOpts(){$('m-'+mode).checked=true;$('l-'+lvl).checked=true;$('f-'+num).checked=true;numNote();$('b-'+bg).checked=true;$('lvlfs').hidden=mode!=='ai';for(const k of['altfs','altn','swp','swn'])$(k).hidden=mode!=='pvp';$('swv').textContent=`A baix, les ${side(seat(0))}`;$('a-'+(+alt)).checked=true;
   $('rsv').textContent=`${$('n1').textContent} ${score[1]} – ${score[0]} ${$('n0').textContent}`;const z=!score[0]&&!score[1];$('rsb').disabled=z;$('rsb').textContent=z?'Ja és a zero':'Posa’l a zero'}
 // Canvi de colors a mà: partida nova amb els colors girats, sense tocar el marcador
 $('swb').addEventListener('click',()=>{swap=!swap;save();closeDlg('opts');newGame(true);msg('Canvi de colors. '+T.start())});
 // Reiniciar el marcador no toca la partida en curs
 $('rsb').addEventListener('click',()=>{score=[0,0];save();names();syncOpts();$('oclose').focus({preventScroll:true})});
 $('optb').addEventListener('click',()=>{syncOpts();openDlg('opts')});
-$('oclose').addEventListener('click',()=>closeDlg('opts'));
+$('oclose').addEventListener('click',closeOpts);
 $('opts').addEventListener('change',e=>{const t=e.target;
-  if(t.name==='mode'){mode=t.value;score=[0,0];swap=false;save();syncOpts();applyMode();newGame(true)}
+  if(t.name==='mode'){mode=t.value;score=[0,0];swap=false;save();syncOpts();applyMode();newGame(true);numNote()}
   else if(t.name==='alt'){alt=t.value==='1';save()}
   else if(t.name==='lvl'){lvl=+t.value;save()}
+  else if(t.name==='num'){num=+t.value;save();numNote()}
   else if(t.name==='bg'){setBg(t.value);save()}});
 // «Nova partida»: si n'hi ha una a mitges, cal tocar dues vegades perquè no es perdi per un toc sense voler
 let arm=0,ARM='';const ARMS=['Toca el botó un altre cop per deixar aquesta partida i començar-ne una de nova.','Toqueu el botó un altre cop per començar una partida nova.'];
-$('newb').addEventListener('click',()=>{const b=$('newb'),mid=!S.over&&(S.roll!==null||S.pos.some(a=>a.some(x=>x>0)));
+$('newb').addEventListener('click',()=>{const b=$('newb'),mid=started();
   if(mid&&!arm){const prev=$('msg').textContent;ARM=ARMS[+two()];b.classList.add('arm');msg(ARM);
     arm=setTimeout(()=>{arm=0;b.classList.remove('arm');if($('msg').textContent===ARM)msg(prev)},4000);return}
   clearTimeout(arm);arm=0;b.classList.remove('arm');newGame()});
